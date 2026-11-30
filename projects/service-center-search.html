@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서비스센터 검색 케이스 스터디</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 에디토리얼 단일 컬럼 + 폰 스크린 가로 스트립. 색은 24DCM 체계(블랙·레드), 오렌지는 거리·주소 줄 전용. */
+:root{
+  --bg:#F3F4F6; --surface:#FFFFFF; --ink:#15171C; --muted:#5B616E; --line:#DDE0E6;
+  --accent:#E00014; --accent-soft:#FDE8EA; --orange:#E06000; --dark-btn:#15171C; --on-dark:#FFFFFF;
+  --font-body:'Noto Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --shadow:0 18px 40px rgba(20,24,34,.16);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1115; --surface:#171A20; --ink:#ECEEF2; --muted:#9AA1AE; --line:#2A2E37;
+  --accent:#FF4D5E; --accent-soft:#2B1114; --orange:#FF8A3D; --dark-btn:#ECEEF2; --on-dark:#15171C;
+  --shadow:0 18px 40px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1115; --surface:#171A20; --ink:#ECEEF2; --muted:#9AA1AE; --line:#2A2E37;
+  --accent:#FF4D5E; --accent-soft:#2B1114; --orange:#FF8A3D; --dark-btn:#ECEEF2; --on-dark:#15171C;
+  --shadow:0 18px 40px rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.7;letter-spacing:-.01em;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{padding-block:72px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+h2{font-size:clamp(26px,4vw,38px);font-weight:900;line-height:1.25;letter-spacing:-.03em;margin-top:10px}
+.lede{color:var(--muted);max-width:60ch;margin-top:16px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:64px 72px}
+.hero h1{font-size:clamp(44px,8vw,88px);font-weight:900;line-height:1.05;letter-spacing:-.05em;margin-top:14px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{font-size:18px;color:var(--muted);margin-top:20px;max-width:34ch}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin-top:36px;font-size:14px;max-width:420px}
+.meta dt{font-family:var(--font-mono);font-size:12px;color:var(--muted);padding-top:2px}
+.meta dd{margin:0}
+.stack{position:relative;height:520px;min-width:0}
+.stack img{position:absolute;width:210px;border-radius:26px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+.stack .a{left:2%;top:50px;transform:rotate(-4deg)}
+.stack .b{left:30%;top:0;z-index:2;width:230px}
+.stack .c{right:0;top:70px;transform:rotate(4deg)}
+
+/* problem */
+.problem p.big{font-size:clamp(22px,3.2vw,32px);font-weight:700;line-height:1.5;letter-spacing:-.03em;max-width:28ch;margin-top:12px}
+.problem p.big mark{background:var(--accent-soft);color:var(--accent);padding:0 .2em;border-radius:4px}
+.needs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.needs div{padding-top:14px;border-top:2px solid var(--ink);font-size:15px;min-width:0}
+.needs b{display:block;font-size:16px;margin-bottom:4px}
+.needs span{color:var(--muted)}
+
+/* references */
+.refgroup{margin-top:40px}
+.refgroup h3{font-size:18px;font-weight:700}
+.refgroup .desc{color:var(--muted);font-size:14px;margin-top:2px}
+.refs{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:20px}
+.ref{min-width:0}
+.ref img{display:block;width:100%;aspect-ratio:299/560;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.ref b{display:block;font-size:14px;margin-top:10px}
+.ref span{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+.ref a{display:inline-block;font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:6px;text-decoration:none;border-bottom:1px solid currentColor}
+.ref a:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.credit{font-size:12px;color:var(--muted);margin-top:28px}
+
+/* case A / B */
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0}
+.case.pick{border:2px solid var(--accent)}
+.case header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.case h3{font-size:18px;font-weight:900}
+.tag{font-family:var(--font-mono);font-size:11px;padding:3px 8px;border-radius:99px;background:var(--accent);color:#fff;white-space:nowrap}
+.tag.off{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.mini{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0;font-size:13px;line-height:1.4}
+.row .t b{display:block;font-weight:700}
+.row .t i{font-style:normal;color:var(--orange);font-size:12px}
+.call{width:30px;height:30px;border-radius:50%;background:var(--dark-btn);flex:none;display:grid;place-items:center}
+.call svg{width:14px;height:14px;fill:var(--on-dark)}
+.sheet{background:var(--bg);padding:12px 14px}
+.sheet .t{font-size:13px;line-height:1.4}
+.btn{margin-top:10px;background:var(--dark-btn);color:var(--on-dark);border-radius:8px;text-align:center;font-size:12.5px;font-weight:700;padding:9px}
+.mlabel{font-family:var(--font-mono);font-size:11px;color:var(--muted);padding:8px 14px 0;background:var(--bg)}
+.case ul{margin:18px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+.reasons{margin-top:40px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px 40px}
+.reasons div{font-size:15px;min-width:0}
+.reasons b{display:block;margin-bottom:2px}
+.reasons span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:24px;max-width:70ch}
+
+/* look & feel */
+.lf{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin-top:40px}
+.lfcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0}
+.lfcard h3{font-size:17px;font-weight:900;letter-spacing:-.02em}
+.lfcard p{font-size:14px;color:var(--muted);margin-top:6px}
+.lfcard.wide{grid-column:1/-1}
+.hdrshot{display:block;width:100%;max-width:420px;margin-top:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.sw{min-width:0}
+.sw i{display:block;height:64px;border-radius:12px;border:1px solid var(--line)}
+.sw b{display:block;font-size:14px;margin-top:8px}
+.sw code{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.sw span{display:block;font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.sw.ex i{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.28) 6px 8px)}
+.addr{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);font-size:13px;line-height:1.5}
+.addr b{display:block}
+.addr .o{color:var(--orange);font-weight:700}
+.addr small{display:block;color:var(--muted);font-size:12px}
+/* screens */
+.strip{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 4px 28px;margin-top:36px;-webkit-overflow-scrolling:touch}
+.screen{flex:none;width:232px;scroll-snap-align:start}
+.screen img{display:block;width:100%;border-radius:24px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+.screen .k{font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:14px}
+.screen b{display:block;font-size:15px;margin-top:2px}
+.screen p{font-size:13px;color:var(--muted);line-height:1.55;margin-top:4px}
+.decisions{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin-top:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.decisions div{padding:26px;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.decisions div:nth-child(2n){border-right:0}
+.decisions div:nth-last-child(-n+2){border-bottom:0}
+.decisions b{display:block;font-size:17px;font-weight:900;letter-spacing:-.02em}
+.decisions p{font-size:14px;color:var(--muted);margin-top:6px}
+
+footer{padding-block:56px 80px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+footer b{font-size:20px;font-weight:900}
+footer p{color:var(--muted);font-size:14px}
+footer a{color:var(--accent);font-family:var(--font-mono);font-size:13px}
+
+@media (max-width:900px){
+  .lf{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;gap:36px}
+  .stack{height:440px;max-width:520px}
+  .stack img{width:170px}.stack .b{width:190px}
+  .refs{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:640px){
+  section{padding-block:52px}
+  .needs,.ab,.reasons,.decisions,.swatches{grid-template-columns:1fr}
+  .decisions div{border-right:0!important;border-bottom:1px solid var(--line)!important}
+  .decisions div:last-child{border-bottom:0!important}
+  .refs{grid-template-columns:repeat(2,1fr)}
+  .stack{height:380px}.stack img{width:140px}.stack .b{width:160px;left:28%}
+  .screen{width:200px}
+}
+@media (prefers-reduced-motion:no-preference){.screen img{transition:transform .25s}.screen:hover img{transform:translateY(-4px)}}
+
+.top{padding-top:28px}
+.top a{font-family:var(--font-mono);font-size:12px;color:var(--muted);text-decoration:none}
+.top a:hover{color:var(--accent)}
+.hero{padding-block:40px 72px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../index.html">← 윤정화 포트폴리오</a></nav>
+
+<div class="hero">
+  <div>
+    <div class="eyebrow">Global South e-Care · Local App</div>
+    <h1>서비스센터<br><em>검색</em></h1>
+    <p class="sub">경고등이 켜진 순간, 가장 가까운 센터를 찾아 바로 전화하는 화면</p>
+    <dl class="meta">
+      <dt>화면</dt><dd>Contact for Dealers</dd>
+      <dt>역할</dt><dd>UI/UX 디자인, GUI 설계</dd>
+      <dt>범위</dt><dd>검색 · 목록 · 지도 · 전화 연결 GUI 7화면</dd>
+      <dt>스타일</dt><dd>24DCM 로컬앱 룩앤필 계승</dd>
+    </dl>
+  </div>
+  <div class="stack" aria-label="서비스센터 검색 GUI 대표 화면">
+    <img class="a" src="../assets/img/gui-s6.jpg" alt="검색 결과 화면">
+    <img class="b" src="../assets/img/gui-s1.jpg" alt="지도와 바텀시트 기본 화면">
+    <img class="c" src="../assets/img/gui-s4.jpg" alt="마커 선택 후 전화하기 화면">
+  </div>
+</div>
+
+<section class="problem">
+  <div class="eyebrow">Problem</div>
+  <p class="big">차량 경고 뒤 고객에게 필요한 건 <mark>가까운 센터를 찾아 바로 전화</mark>하는 일입니다.</p>
+  <div class="needs">
+    <div><b>찾기</b><span>지도와 목록을 오가며 거리를 비교해도 흐름이 끊기지 않아야 합니다.</span></div>
+    <div><b>알아보기</b><span>고객이 지정한 선호 센터는 목록에서 먼저 눈에 들어와야 합니다.</span></div>
+    <div><b>연결하기</b><span>어느 화면에서든 한 번의 탭으로 전화가 이어져야 합니다.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Reference</div>
+  <h2>지도형 매장 찾기 앱 10곳을 먼저 읽었습니다</h2>
+  <p class="lede">Mobbin에서 바텀시트와 핀 클러스터링을 쓰는 화면을 골라, 목록과 지도가 어떻게 같이 놓이는지 비교했습니다.</p>
+
+  <div class="refgroup">
+    <h3>Bottom Sheet</h3>
+    <p class="desc">지도 위에 목록이나 선택한 매장 정보를 하단 시트로 올리는 방식</p>
+    <div class="refs">
+      <div class="ref"><img src="../assets/img/ref-Starbucks.jpg" alt="Starbucks 매장 찾기"><b>Starbucks</b><span>지도 아래 Nearby / Previous / Favorites 탭 목록</span><a href="https://mobbin.com/screens/a30f9a2a-fddd-46bf-82a6-d87cf670df4b?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-CVS.jpg" alt="CVS Health 매장 찾기"><b>CVS Health</b><span>마커를 고르면 Details · Directions · Call 카드</span><a href="https://mobbin.com/screens/46352d0c-b434-4abe-a491-c509697ed35f?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-Instacart.jpg" alt="Instacart 매장 선택"><b>Instacart</b><span>선택한 매장 카드에 CTA 하나</span><a href="https://mobbin.com/screens/6a389a03-4104-4b1b-abb5-440af7f85999?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-Subway.jpg" alt="Subway 매장 찾기"><b>Subway</b><span>매장 카드에 Start Order / View details 두 액션</span><a href="https://mobbin.com/screens/1abe7d7d-11cd-46e9-99f7-fe735cab1659?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-DoorDash.jpg" alt="DoorDash 지도 목록"><b>DoorDash</b><span>드래그 핸들이 있는 리스트형 시트</span><a href="https://mobbin.com/screens/6f5e548f-2871-4101-a03c-ebe724500706?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+    </div>
+  </div>
+
+  <div class="refgroup">
+    <h3>Pin Clustering</h3>
+    <p class="desc">줌 단계에 따라 가까운 핀을 숫자나 썸네일로 묶는 방식</p>
+    <div class="refs">
+      <div class="ref"><img src="../assets/img/ref-Zocdoc.jpg" alt="Zocdoc 지도"><b>Zocdoc</b><span>숫자 원형 클러스터, 지도/리스트 전환 헤더</span><a href="https://mobbin.com/screens/0470a0c1-653f-48ff-a159-b71acac4b35b?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-Lyft.jpg" alt="Lyft 지도"><b>Lyft</b><span>아이콘과 개수를 함께 보여주는 클러스터</span><a href="https://mobbin.com/screens/25ab4c00-be81-4500-b5c6-67f2e7fb29d7?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-Mindtrip.jpg" alt="Mindtrip 지도"><b>Mindtrip</b><span>썸네일과 아이콘을 묶은 클러스터</span><a href="https://mobbin.com/screens/a3a5b34e-4ff1-4654-8de4-8475210726b2?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-Pangea.jpg" alt="Pangea 지도"><b>Pangea</b><span>줌아웃 시 숫자 클러스터와 플로팅 컨트롤</span><a href="https://mobbin.com/screens/3f9fcd6e-14ae-494f-b508-9e0c4cf66e2e?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+      <div class="ref"><img src="../assets/img/ref-GoogleArts.jpg" alt="Google Arts & Culture 지도"><b>Google Arts &amp; Culture</b><span>색으로 구분한 클러스터, 다크 맵</span><a href="https://mobbin.com/screens/bce05af3-8349-44ae-ab5d-e9c725769eac?utm_source=claude&utm_medium=ai-assistant&utm_source_platform=mcp" target="_blank" rel="noopener">Mobbin ↗</a></div>
+    </div>
+  </div>
+  <p class="credit">참고 이미지 출처: Mobbin. 각 이미지의 저작권은 해당 서비스에 있으며, 설계 비교용으로만 인용했습니다.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Decision</div>
+  <h2>전화 버튼은 목록에도, 마커 카드에도 둡니다</h2>
+  <p class="lede">목록 행에 전화 버튼이 있는 경우(A)와 마커를 눌렀을 때만 나오는 경우(B)를 비교했습니다.</p>
+
+  <div class="ab">
+    <div class="case pick">
+      <header><h3>Case A</h3><span class="tag">채택</span></header>
+      <div class="mini" role="img" aria-label="목록 행과 마커 카드 모두에 전화 버튼이 있는 예시">
+        <div class="row"><div class="t"><b>엘앤티토요타 강남서비스센터</b><i>3.2km</i> 서울 강남구 언주로 811</div><div class="call"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div></div>
+        <div class="row"><div class="t"><b>엘앤티토요타 성수서비스센터</b><i>3.6km</i> 서울 성동구 뚝섬로15길 9</div><div class="call"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div></div>
+        <div class="mlabel">마커 선택 카드</div>
+        <div class="sheet"><div class="t"><b>엘앤티토요타 강남서비스센터</b></div><div class="btn">전화하기</div></div>
+      </div>
+      <ul><li>경고 상황에서 목록만 보고 바로 전화할 수 있습니다.</li><li>마커를 한 번 더 누르는 단계가 없습니다.</li></ul>
+    </div>
+    <div class="case">
+      <header><h3>Case B</h3><span class="tag off">비교</span></header>
+      <div class="mini" role="img" aria-label="마커 선택 카드에만 전화 버튼이 있는 예시">
+        <div class="row"><div class="t"><b>엘앤티토요타 강남서비스센터</b><i>3.2km</i> 서울 강남구 언주로 811</div></div>
+        <div class="row"><div class="t"><b>엘앤티토요타 성수서비스센터</b><i>3.6km</i> 서울 성동구 뚝섬로15길 9</div></div>
+        <div class="mlabel">마커 선택 카드</div>
+        <div class="sheet"><div class="t"><b>엘앤티토요타 강남서비스센터</b></div><div class="btn">전화하기</div></div>
+      </div>
+      <ul><li>목록은 가볍지만 전화까지 탭이 하나 늘어납니다.</li><li>목록에서 센터를 비교한 뒤 다시 마커로 돌아가야 합니다.</li></ul>
+    </div>
+  </div>
+
+  <div class="reasons">
+    <div><b>조사한 사례의 경향</b><span>CVS Health, Google Maps 등 수집한 Mobbin 화면에서는 목록과 마커 카드 양쪽에 전화 진입점을 두는 쪽이 더 자주 보였습니다.</span></div>
+    <div><b>상황의 급함</b><span>경고등 상황에서는 단계 하나가 곧 지연이라 목록에서 바로 연결되도록 했습니다.</span></div>
+    <div><b>정보 밀도</b><span>목록 행의 전화 버튼은 원형 아이콘으로 줄여 거리와 주소 읽기를 방해하지 않습니다.</span></div>
+    <div><b>역할 구분</b><span>공간이 넉넉한 마커 카드에는 "전화하기" 라벨을 단 전체 폭 버튼을 둡니다.</span></div>
+  </div>
+  <p class="note">위 비교는 직접 수집한 샘플에서 본 경향이며 통계가 아닙니다.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Look &amp; Feel</div>
+  <h2>24DCM 로컬앱의 룩앤필을 이어받았습니다</h2>
+  <p class="lede">새로 추가하는 화면이 기존 앱 안에서 따로 놀지 않도록, 각진 아이콘과 블랙·레드 색 체계, 탭바·타이틀 영역을 그대로 계승했습니다.</p>
+
+  <div class="lf">
+    <div class="lfcard">
+      <h3>구조와 아이콘</h3>
+      <p>타이틀 영역과 검색창의 구조, 각진 선 아이콘(뒤로가기, 홈, 검색)을 기존 앱과 같게 유지했습니다.</p>
+      <img class="hdrshot" src="../assets/img/gui-hdr.jpg" alt="계승한 타이틀 영역과 검색창" loading="lazy">
+    </div>
+    <div class="lfcard">
+      <h3>블랙 · 레드 체계</h3>
+      <p>색은 두 계열 안에서 역할을 나눴습니다. 값은 GUI 화면에서 추출했습니다.</p>
+      <div class="swatches">
+        <div class="sw"><i style="background:#1A1A1A"></i><b>Black</b><code>#1A1A1A</code><span>전화 버튼, 제목과 센터명</span></div>
+        <div class="sw"><i style="background:#FF0000"></i><b>Red</b><code>#FF0000</code><span>지도 마커, 선호 표시</span></div>
+        <div class="sw ex"><i style="background:#E06000"></i><b>Orange</b><code>#E06000</code><span>거리·주소 줄 전용</span></div>
+      </div>
+    </div>
+    <div class="lfcard wide">
+      <h3>주소만 오렌지로 둔 특수 케이스</h3>
+      <p>블랙·레드 체계 밖에서 오렌지는 목록의 거리·주소 줄에만 씁니다. 다른 요소에는 쓰지 않아서, 센터명과 영업시간 사이에서 위치 정보만 따로 읽힙니다.</p>
+      <div class="addr" role="img" aria-label="거리와 주소 줄만 오렌지로 표시한 목록 행 예시">
+        <b>엘앤티토요타 강남서비스센터</b>
+        <span class="o">3.2km 서울 강남구 언주로 811</span>
+        <small>평일 09:00-18:00 · 토 09:00-13:00</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Screens</div>
+  <h2>TO-BE GUI 7화면</h2>
+  <p class="lede">지도와 시트로 시작해 마커 선택, 검색, 결과 없음까지 이어지는 흐름입니다.</p>
+  <div class="strip" tabindex="0" aria-label="GUI 화면 가로 목록">
+    <figure class="screen" style="margin:0"><img src="../assets/img/gui-s1.jpg" alt="기본 화면" loading="lazy"><div class="k">DEFAULT</div><b>지도와 바텀시트</b><p>선택 차량을 시트 상단에 표시하고, 선호 센터를 배지와 안내 문구로 맨 위에 둡니다.</p></figure>
+    <figure class="screen" style="margin:0"><img src="../assets/img/gui-s2.jpg" alt="시트 확장" loading="lazy"><div class="k">EXPANDED</div><b>시트 확장</b><p>시트를 끌어올리면 지도는 줄고 목록 비교에 집중할 수 있습니다.</p></figure>
+    <figure class="screen" style="margin:0"><img src="../assets/img/gui-s3.jpg" alt="목록 스크롤" loading="lazy"><div class="k">LIST</div><b>목록 스크롤</b><p>거리, 주소, 영업시간, 전화 버튼이 같은 구조로 반복됩니다.</p></figure>
+    <figure class="screen" style="margin:0"><img src="../assets/img/gui-s4.jpg" alt="마커 선택" loading="lazy"><div class="k">MARKER</div><b>마커 선택</b><p>말풍선과 하단 카드, 전체 폭 "전화하기" 버튼, 줌 컨트롤을 제공합니다.</p></figure>
+    <figure class="screen" style="margin:0"><img src="../assets/img/gui-s5.jpg" alt="검색어 자동완성" loading="lazy"><div class="k">SUGGEST</div><b>검색어 자동완성</b><p>입력한 글자를 강조한 제안 목록이 키보드 위에 열립니다.</p></figure>
+    <figure class="screen" style="margin:0"><img src="../assets/img/gui-s6.jpg" alt="검색 결과" loading="lazy"><div class="k">RESULT</div><b>검색 결과</b><p>결과 건수를 시트 제목에 표시하고, 결과 핀을 지도에 함께 보여줍니다.</p></figure>
+    <figure class="screen" style="margin:0"><img src="../assets/img/gui-s7.jpg" alt="결과 없음" loading="lazy"><div class="k">EMPTY</div><b>결과 없음</b><p>"서비스센터를 찾을 수 없습니다."와 함께 다시 입력하는 방법을 안내합니다.</p></figure>
+  </div>
+
+  <div class="decisions">
+    <div><b>선호 센터를 먼저</b><p>"선호" 배지와 별 표시로 구분하고, 변경이 필요할 때의 안내를 행 바로 아래에 붙였습니다.</p></div>
+    <div><b>바텀시트 중심 구조</b><p>지도 맥락을 잃지 않은 채 목록을 비교할 수 있습니다.</p></div>
+    <div><b>두 가지 전화 진입점</b><p>목록 행의 원형 버튼과 마커 카드의 라벨 버튼으로 역할을 나눴습니다.</p></div>
+    <div><b>막다른 길 없는 빈 화면</b><p>결과가 없을 때 철자와 띄어쓰기를 확인하도록 안내하고 다른 검색어를 권합니다.</p></div>
+  </div>
+  <p class="note">핀 클러스터링은 레퍼런스로 검토한 패턴이며, 현재 GUI에는 반영되어 있지 않습니다.</p>
+</section>
+
+<footer>
+  <div><b>윤정화</b><p>UI/UX Designer</p></div>
+  <a href="https://github.com/toegun33" target="_blank" rel="noopener">github.com/toegun33 ↗</a>
+</footer>
+
+</div>
+</body>
+</html>
