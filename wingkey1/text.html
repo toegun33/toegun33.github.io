@@ -89,6 +89,29 @@
   .kpi .stat .num small{font-size:16px;font-weight:500;color:var(--fg-muted);margin:0 6px}
   .kpi .stat .num .up{color:var(--accent)}
 
+  /* Accordion (details/summary) — collapsed by default */
+  details.acc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:12px;overflow:hidden;transition:box-shadow .2s}
+  details.acc[open]{box-shadow:0 1px 0 var(--line),0 12px 30px -24px rgba(0,0,0,.12)}
+  details.acc > summary{list-style:none;cursor:pointer;padding:18px 22px;display:flex;align-items:baseline;
+    gap:14px;user-select:none;transition:background .15s}
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary:hover{background:#FDFBF7}
+  details.acc > summary .sec-no{margin:0;flex-shrink:0}
+  details.acc > summary .title{flex:1;font-size:19px;font-weight:600;letter-spacing:-0.01em;color:var(--fg);
+    margin:0;line-height:1.35}
+  details.acc > summary .hint{font-size:13px;color:var(--fg-muted);flex-shrink:0;transition:color .15s}
+  details.acc > summary .hint::before{content:"펼치기"}
+  details.acc[open] > summary .hint::before{content:"접기"}
+  details.acc > summary .chevron{width:18px;height:18px;flex-shrink:0;transition:transform .2s;
+    color:var(--fg-muted);transform-origin:center}
+  details.acc[open] > summary .chevron{transform:rotate(180deg);color:var(--accent)}
+  details.acc[open] > summary .hint{color:var(--accent)}
+  details.acc .body{padding:0 22px 22px;border-top:1px dashed var(--line);padding-top:16px;margin-top:4px}
+  details.acc .body > *:first-child{margin-top:0}
+  details.acc .body > *:last-child{margin-bottom:0}
+  details.acc .body h3:first-child{margin-top:4px}
+
   /* Figure */
   figure{margin:20px 0 8px;padding:0}
   figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
@@ -149,95 +172,120 @@
   </section>
 
   <section>
-    <div class="sec-no">03</div>
-    <h2>발견된 문제 — 사용자 리서치</h2>
-    <p>고객에게 윙키가 얼마나 친숙한지 알아보기 위해 <b>배포 전 테스터를 모집하여 인터뷰를 진행</b>했습니다. 사용자들은 윙키의 핵심 서비스를 이해하기 어려워했고, 다양한 혜택에 대한 정보가 제대로 전달되지 않았으며, 복잡한 UI로 사용하기 어려워했습니다.</p>
+    <h2 style="margin-bottom:8px">발견된 문제</h2>
+    <p style="margin-bottom:18px">아래 항목을 펼쳐 세부 리서치·VOC·문제 정의·해결 아이디어를 확인할 수 있습니다.</p>
 
-    <h3>주요 VOC</h3>
-    <ul class="voc">
-      <li>"나와 꼭 맞는 튜터찾기와 자동배정의 차이점을 모르겠어요"</li>
-      <li>"불필요한 광고배너가 너무 많아요"</li>
-      <li>"수업시간 전 알람이 왔으면 좋겠어요"</li>
-      <li>"친구추천 코드는 어디에서 볼 수 있나요?"</li>
-      <li>"아이디 비밀번호 찾기가 힘들어요"</li>
-      <li>"수업을 결제했는데 결제 내역은 어디서 볼 수 있나요?"</li>
-      <li>"강의실 입장 오류가 너무 많아요"</li>
-    </ul>
-  </section>
-
-  <section>
-    <div class="sec-no">04</div>
-    <h2>문제 1 — 익숙하지 않은 플로우</h2>
-    <p>학생들은 강사의 경력과 리뷰를 확인하는 데 불편을 겪었습니다. 특히 회화 초보자의 경우 튜터가 학생의 모국어를 구사할 수 있는지 확인하기 어려웠고, 해외 사용자는 번역 기능이 제대로 작동하지 않을 때 정보 파악이 더 힘들었습니다.</p>
-    <div class="callout">
-      <h3>핵심 이슈</h3>
-      <ul>
-        <li>학생과 강사 간의 신뢰 구축이 부족</li>
-        <li>학생이 원하는 강사를 찾는 데 시간이 많이 소요</li>
-        <li>특정 텍스트(영문·중국어)의 번역 데이터 축적 필요</li>
-      </ul>
-    </div>
-    <h3>해결 아이디어</h3>
-    <div class="cards">
-      <div class="card">
-        <div class="num">01</div>
-        <h4>학생·강사 프로필 강화</h4>
-        <p>강사의 경력, 과거 학생들의 피드백, 수업 스타일 등을 한눈에 확인할 수 있는 직관적 UI. 튜터에게는 학생 정보를 볼 수 있는 기능 추가.</p>
+    <details class="acc">
+      <summary>
+        <div class="sec-no">03</div>
+        <div class="title">사용자 리서치 — VOC 수집</div>
+        <span class="hint"></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="body">
+        <p>고객에게 윙키가 얼마나 친숙한지 알아보기 위해 <b>배포 전 테스터를 모집하여 인터뷰를 진행</b>했습니다. 사용자들은 윙키의 핵심 서비스를 이해하기 어려워했고, 다양한 혜택에 대한 정보가 제대로 전달되지 않았으며, 복잡한 UI로 사용하기 어려워했습니다.</p>
+        <h3>주요 VOC</h3>
+        <ul class="voc">
+          <li>"나와 꼭 맞는 튜터찾기와 자동배정의 차이점을 모르겠어요"</li>
+          <li>"불필요한 광고배너가 너무 많아요"</li>
+          <li>"수업시간 전 알람이 왔으면 좋겠어요"</li>
+          <li>"친구추천 코드는 어디에서 볼 수 있나요?"</li>
+          <li>"아이디 비밀번호 찾기가 힘들어요"</li>
+          <li>"수업을 결제했는데 결제 내역은 어디서 볼 수 있나요?"</li>
+          <li>"강의실 입장 오류가 너무 많아요"</li>
+        </ul>
       </div>
-      <div class="card">
-        <div class="num">02</div>
-        <h4>검색 강화</h4>
-        <p>학생이 원하는 강사의 특성을 입력하면, 관련된 강사를 우선 추천하는 시스템 도입.</p>
+    </details>
+
+    <details class="acc">
+      <summary>
+        <div class="sec-no">04</div>
+        <div class="title">문제 1 · 익숙하지 않은 플로우</div>
+        <span class="hint"></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="body">
+        <p>학생들은 강사의 경력과 리뷰를 확인하는 데 불편을 겪었습니다. 특히 회화 초보자의 경우 튜터가 학생의 모국어를 구사할 수 있는지 확인하기 어려웠고, 해외 사용자는 번역 기능이 제대로 작동하지 않을 때 정보 파악이 더 힘들었습니다.</p>
+        <div class="callout">
+          <h3>핵심 이슈</h3>
+          <ul>
+            <li>학생과 강사 간의 신뢰 구축이 부족</li>
+            <li>학생이 원하는 강사를 찾는 데 시간이 많이 소요</li>
+            <li>특정 텍스트(영문·중국어)의 번역 데이터 축적 필요</li>
+          </ul>
+        </div>
+        <h3>해결 아이디어</h3>
+        <div class="cards">
+          <div class="card">
+            <div class="num">01</div>
+            <h4>학생·강사 프로필 강화</h4>
+            <p>강사의 경력, 과거 학생들의 피드백, 수업 스타일 등을 한눈에 확인할 수 있는 직관적 UI. 튜터에게는 학생 정보를 볼 수 있는 기능 추가.</p>
+          </div>
+          <div class="card">
+            <div class="num">02</div>
+            <h4>검색 강화</h4>
+            <p>학생이 원하는 강사의 특성을 입력하면, 관련된 강사를 우선 추천하는 시스템 도입.</p>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </details>
 
-  <section>
-    <div class="sec-no">05</div>
-    <h2>문제 2 — 찾기 힘든 자동배정 상품</h2>
-    <p>튜터 검색 기능 부재로 랜덤매칭(빠른매칭) 기능을 추가했으나, 대부분의 사용자가 자동배정 상품 페이지로 아예 진입하지 못하거나 1:1 수업 페이지에서 이탈하는 경우가 많았습니다.</p>
-
-    <h3>디자인 전략</h3>
-    <div class="cards">
-      <div class="card">
-        <div class="num">01</div>
-        <h4>UX/UI 개선</h4>
-        <p>빠른매칭 버튼 강조 · 빠른매칭 장점 강조 · 단계 축소</p>
+    <details class="acc">
+      <summary>
+        <div class="sec-no">05</div>
+        <div class="title">문제 2 · 찾기 힘든 자동배정 상품</div>
+        <span class="hint"></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="body">
+        <p>튜터 검색 기능 부재로 랜덤매칭(빠른매칭) 기능을 추가했으나, 대부분의 사용자가 자동배정 상품 페이지로 아예 진입하지 못하거나 1:1 수업 페이지에서 이탈하는 경우가 많았습니다.</p>
+        <h3>디자인 전략</h3>
+        <div class="cards">
+          <div class="card">
+            <div class="num">01</div>
+            <h4>UX/UI 개선</h4>
+            <p>빠른매칭 버튼 강조 · 빠른매칭 장점 강조 · 단계 축소</p>
+          </div>
+          <div class="card">
+            <div class="num">02</div>
+            <h4>가격 &amp; 혜택 노출 강화</h4>
+            <p>할인 · 혜택 제공 · 비교 표기</p>
+          </div>
+          <div class="card">
+            <div class="num">03</div>
+            <h4>A/B 테스트 &amp; 데이터 분석</h4>
+            <p>버튼 스타일 &amp; 문구 테스트 · 퍼널 분석 · 사용자 피드백 반영</p>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <div class="num">02</div>
-        <h4>가격 &amp; 혜택 노출 강화</h4>
-        <p>할인 · 혜택 제공 · 비교 표기</p>
+    </details>
+
+    <details class="acc">
+      <summary>
+        <div class="sec-no">06</div>
+        <div class="title">문제 3 · 결제 이후 수업 진입·출석부 접근</div>
+        <span class="hint"></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="body">
+        <p>많은 사용자가 결제 이후 수업 현황 페이지로 진입하지 못하거나, 출석부에서 수업을 찾지 못하는 경우가 상당수 발생했습니다. 추가로 수업이 소멸되어 환불을 신청하는 문제도 발생했습니다.</p>
+        <p>PC 기준, 사용자들이 가장 많이 보는 내 수업 현황 페이지로 진입하려면 <b>로그인 → My → 내수업(학생) → 진행중 수업</b> 의 <b>3뎁스</b>를 거쳐야 했습니다.</p>
+        <div class="callout">
+          <h3>핵심 이슈</h3>
+          <ul>
+            <li>3뎁스로 진입해야 하는 내 수업 현황</li>
+            <li>출석현황을 따로 찾아야 하는 복잡한 인터페이스</li>
+            <li>수업 기간·소멸에 대한 안내 부족</li>
+          </ul>
+        </div>
+        <h3>해결 방향</h3>
+        <ul>
+          <li><b>내 수업 최단 진입 경로 추가</b> — 구조 개편이 안 될 시 대응책으로 서브메뉴(메뉴 스플릿)와 메인 페이지 플로팅 버튼 추가</li>
+          <li><b>수업현황과 출석부를 연결하는 장치 추가</b> — 수업현황 페이지에 출석부 바로가기 버튼</li>
+          <li><b>시각적 피드백</b> — 표 형태의 수업정보 대신 주요 정보 순으로 한눈에 볼 수 있는 직관적 인터페이스</li>
+        </ul>
       </div>
-      <div class="card">
-        <div class="num">03</div>
-        <h4>A/B 테스트 &amp; 데이터 분석</h4>
-        <p>버튼 스타일 &amp; 문구 테스트 · 퍼널 분석 · 사용자 피드백 반영</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sec-no">06</div>
-    <h2>문제 3 — 결제 이후 수업 진입/출석부 접근</h2>
-    <p>많은 사용자가 결제 이후 수업 현황 페이지로 진입하지 못하거나, 출석부에서 수업을 찾지 못하는 경우가 상당수 발생했습니다. 추가로 수업이 소멸되어 환불을 신청하는 문제도 발생했습니다.</p>
-    <p>PC 기준, 사용자들이 가장 많이 보는 내 수업 현황 페이지로 진입하려면 <b>로그인 → My → 내수업(학생) → 진행중 수업</b> 의 <b>3뎁스</b>를 거쳐야 했습니다.</p>
-
-    <div class="callout">
-      <h3>핵심 이슈</h3>
-      <ul>
-        <li>3뎁스로 진입해야 하는 내 수업 현황</li>
-        <li>출석현황을 따로 찾아야 하는 복잡한 인터페이스</li>
-        <li>수업 기간·소멸에 대한 안내 부족</li>
-      </ul>
-    </div>
-
-    <h3>해결 방향</h3>
-    <ul>
-      <li><b>내 수업 최단 진입 경로 추가</b> — 구조 개편이 안 될 시 대응책으로 서브메뉴(메뉴 스플릿)와 메인 페이지 플로팅 버튼 추가</li>
-      <li><b>수업현황과 출석부를 연결하는 장치 추가</b> — 수업현황 페이지에 출석부 바로가기 버튼</li>
-      <li><b>시각적 피드백</b> — 표 형태의 수업정보 대신 주요 정보 순으로 한눈에 볼 수 있는 직관적 인터페이스</li>
-    </ul>
+    </details>
   </section>
 
   <section>
