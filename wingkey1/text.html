@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko-KR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>윙키 외국어 학습회화 앱 — 빠른매칭 안정화 및 사업화 | heizenbug</title>
+<meta name="description" content="2023.03–2024.01 · 윙키 빠른매칭(자동배정) 사용자 경험 재정립 및 내 수업 페이지 개편 케이스 스터디.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+<style>
+  :root{
+    --bg:#FAFAF8;
+    --fg:#1A1A1A;
+    --fg-sub:#4A4A4A;
+    --fg-muted:#8A8A8A;
+    --line:#E8E6E1;
+    --surface:#FFFFFF;
+    --accent:#C6613F;
+    --accent-soft:#F7E8E1;
+    --radius:14px;
+    --maxw:760px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+    font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Noto Sans KR',sans-serif;
+    font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased;letter-spacing:-0.01em}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s}
+  a:hover{border-bottom-color:var(--accent)}
+  main{max-width:var(--maxw);margin:0 auto;padding:40px 24px 120px}
+
+  /* Nav */
+  .bar{max-width:var(--maxw);margin:0 auto;padding:28px 24px 0;display:flex;gap:28px;font-size:14px}
+  .bar a{color:var(--fg-muted);border-bottom:none}
+  .bar a:hover,.bar a.active{color:var(--fg)}
+  .bar a.active{font-weight:600}
+
+  /* Header */
+  header.hero{border-bottom:1px solid var(--line);padding:16px 0 56px;margin-bottom:56px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:12px}
+  h1{font-size:34px;line-height:1.3;margin:0 0 20px;letter-spacing:-0.02em;font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--fg-sub);margin-top:16px}
+  .meta span{display:inline-flex;align-items:center;gap:6px}
+  .meta span::before{content:"";width:3px;height:3px;border-radius:50%;background:var(--fg-muted)}
+  .meta span:first-child::before{display:none}
+  .lede{font-size:18px;color:var(--fg-sub);margin:0;max-width:60ch}
+
+  /* Sections */
+  section{margin-bottom:56px}
+  .sec-no{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;color:var(--accent);letter-spacing:.08em;margin-bottom:6px}
+  h2{font-size:24px;line-height:1.35;margin:0 0 16px;letter-spacing:-0.02em;font-weight:700}
+  h3{font-size:18px;line-height:1.45;margin:28px 0 10px;letter-spacing:-0.01em;font-weight:600}
+  p{margin:0 0 14px;color:var(--fg-sub)}
+  ul,ol{margin:0 0 14px;padding-left:22px;color:var(--fg-sub)}
+  li{margin-bottom:6px}
+  li::marker{color:var(--fg-muted)}
+
+  /* Callout */
+  .callout{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:16px 0}
+  .callout h3{margin-top:0}
+  .callout.accent{background:var(--accent-soft);border-color:#EED6CB}
+
+  /* Quote list (VOC) */
+  .voc{display:grid;gap:10px;margin:14px 0}
+  .voc li{list-style:none;background:var(--surface);border-left:3px solid var(--accent);
+    padding:12px 16px;border-radius:0 8px 8px 0;color:var(--fg);font-size:15.5px}
+
+  /* AS-IS / TO-BE grid */
+  .diff{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+  .diff .col{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .diff .col h4{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted)}
+  .diff .asis h4{color:#8A6C62}
+  .diff .tobe h4{color:var(--accent)}
+  .diff p{margin:0;color:var(--fg);font-size:15.5px}
+  @media (max-width:640px){.diff{grid-template-columns:1fr}}
+
+  /* Strategy cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card .num{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--accent);margin-bottom:4px}
+  .card h4{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;font-size:14.5px;color:var(--fg-sub)}
+
+  /* Result metric */
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+  .kpi .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .kpi .stat .label{font-size:13.5px;color:var(--fg-sub);margin-bottom:8px}
+  .kpi .stat .num{font-size:28px;font-weight:700;letter-spacing:-0.02em;color:var(--fg)}
+  .kpi .stat .num small{font-size:16px;font-weight:500;color:var(--fg-muted);margin:0 6px}
+  .kpi .stat .num .up{color:var(--accent)}
+
+  /* Divider */
+  hr{border:0;border-top:1px dashed var(--line);margin:32px 0}
+
+  /* Footer */
+  footer.bot{border-top:1px solid var(--line);padding:32px 0 0;margin-top:72px;color:var(--fg-muted);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer.bot a{color:var(--fg-sub)}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="주요 메뉴">
+  <a href="/">home</a>
+  <a href="/about/">about</a>
+  <a href="/work/" class="active">work</a>
+</nav>
+
+<main>
+
+  <header class="hero">
+    <div class="eyebrow">Case study · 외국어 학습 플랫폼</div>
+    <h1>윙키 빠른매칭 안정화 및 사업화</h1>
+    <p class="lede">주요 VOC를 분류하고, 그중 빠른배정 사용자 경험을 재정립하여 만족도와 신뢰도를 회복한다. 빠른매칭 서비스의 구매 전환율을 높여 더 많은 사용자가 효율적으로 매칭될 수 있도록 개선한다.</p>
+    <div class="meta">
+      <span>2023.03–2024.01</span>
+      <span>Role · UX/UI 설계</span>
+      <span>Platform · Web, App</span>
+      <span><a href="https://wingkey.kr/" target="_blank" rel="noopener">wingkey.kr ↗</a></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-no">01</div>
+    <h2>프로젝트 개요</h2>
+    <p>윙키(Wingkey)는 강사 매칭, 수업 예약, 실시간 화상 수업, 포인트 결제, 수업 리뷰를 아우르는 외국어 학습 회화 플랫폼입니다. 이 프로젝트는 서비스 전반에 걸쳐 수집된 VOC를 분류한 뒤, 가장 사업 영향이 큰 두 축 — <b>빠른매칭(자동배정) 사용자 경험</b>과 <b>내 수업 페이지</b> — 을 재정립해 만족도·신뢰도·구매 전환율을 끌어올리는 것을 목표로 진행되었습니다.</p>
+  </section>
+
+  <section>
+    <div class="sec-no">02</div>
+    <h2>타겟 사용자</h2>
+    <p>윙키 사용 경험이 없는 2–30대 외국어 회화 공부 중인 사용자, 그리고 글로벌 업무·외국계 취업을 준비하는 직장인 (20–40대).</p>
+    <h3>핵심 니즈</h3>
+    <ul>
+      <li>한국어를 구사할 수 있는 튜터라면 이용하고 싶다</li>
+      <li>빠르게 앱 사용법을 익히고 싶다</li>
+      <li>많은 튜터 중 내가 원하는 튜터를 빠르게 찾고 싶다</li>
+      <li>바쁜 일정 속에서 짧은 시간을 효율적으로 활용하고 싶다</li>
+      <li>결제·비용 관리, 출석 현황과 수업 진행 상태를 쉽게 파악하고 싶다</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-no">03</div>
+    <h2>발견된 문제 — 사용자 리서치</h2>
+    <p>고객에게 윙키가 얼마나 친숙한지 알아보기 위해 <b>배포 전 테스터를 모집하여 인터뷰를 진행</b>했습니다. 사용자들은 윙키의 핵심 서비스를 이해하기 어려워했고, 다양한 혜택에 대한 정보가 제대로 전달되지 않았으며, 복잡한 UI로 사용하기 어려워했습니다.</p>
+
+    <h3>주요 VOC</h3>
+    <ul class="voc">
+      <li>"나와 꼭 맞는 튜터찾기와 자동배정의 차이점을 모르겠어요"</li>
+      <li>"불필요한 광고배너가 너무 많아요"</li>
+      <li>"수업시간 전 알람이 왔으면 좋겠어요"</li>
+      <li>"친구추천 코드는 어디에서 볼 수 있나요?"</li>
+      <li>"아이디 비밀번호 찾기가 힘들어요"</li>
+      <li>"수업을 결제했는데 결제 내역은 어디서 볼 수 있나요?"</li>
+      <li>"강의실 입장 오류가 너무 많아요"</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-no">04</div>
+    <h2>문제 1 — 익숙하지 않은 플로우</h2>
+    <p>학생들은 강사의 경력과 리뷰를 확인하는 데 불편을 겪었습니다. 특히 회화 초보자의 경우 튜터가 학생의 모국어를 구사할 수 있는지 확인하기 어려웠고, 해외 사용자는 번역 기능이 제대로 작동하지 않을 때 정보 파악이 더 힘들었습니다.</p>
+    <div class="callout">
+      <h3>핵심 이슈</h3>
+      <ul>
+        <li>학생과 강사 간의 신뢰 구축이 부족</li>
+        <li>학생이 원하는 강사를 찾는 데 시간이 많이 소요</li>
+        <li>특정 텍스트(영문·중국어)의 번역 데이터 축적 필요</li>
+      </ul>
+    </div>
+    <h3>해결 아이디어</h3>
+    <div class="cards">
+      <div class="card">
+        <div class="num">01</div>
+        <h4>학생·강사 프로필 강화</h4>
+        <p>강사의 경력, 과거 학생들의 피드백, 수업 스타일 등을 한눈에 확인할 수 있는 직관적 UI. 튜터에게는 학생 정보를 볼 수 있는 기능 추가.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h4>검색 강화</h4>
+        <p>학생이 원하는 강사의 특성을 입력하면, 관련된 강사를 우선 추천하는 시스템 도입.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-no">05</div>
+    <h2>문제 2 — 찾기 힘든 자동배정 상품</h2>
+    <p>튜터 검색 기능 부재로 랜덤매칭(빠른매칭) 기능을 추가했으나, 대부분의 사용자가 자동배정 상품 페이지로 아예 진입하지 못하거나 1:1 수업 페이지에서 이탈하는 경우가 많았습니다.</p>
+
+    <h3>디자인 전략</h3>
+    <div class="cards">
+      <div class="card">
+        <div class="num">01</div>
+        <h4>UX/UI 개선</h4>
+        <p>빠른매칭 버튼 강조 · 빠른매칭 장점 강조 · 단계 축소</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h4>가격 &amp; 혜택 노출 강화</h4>
+        <p>할인 · 혜택 제공 · 비교 표기</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h4>A/B 테스트 &amp; 데이터 분석</h4>
+        <p>버튼 스타일 &amp; 문구 테스트 · 퍼널 분석 · 사용자 피드백 반영</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-no">06</div>
+    <h2>문제 3 — 결제 이후 수업 진입/출석부 접근</h2>
+    <p>많은 사용자가 결제 이후 수업 현황 페이지로 진입하지 못하거나, 출석부에서 수업을 찾지 못하는 경우가 상당수 발생했습니다. 추가로 수업이 소멸되어 환불을 신청하는 문제도 발생했습니다.</p>
+    <p>PC 기준, 사용자들이 가장 많이 보는 내 수업 현황 페이지로 진입하려면 <b>로그인 → My → 내수업(학생) → 진행중 수업</b> 의 <b>3뎁스</b>를 거쳐야 했습니다.</p>
+
+    <div class="callout">
+      <h3>핵심 이슈</h3>
+      <ul>
+        <li>3뎁스로 진입해야 하는 내 수업 현황</li>
+        <li>출석현황을 따로 찾아야 하는 복잡한 인터페이스</li>
+        <li>수업 기간·소멸에 대한 안내 부족</li>
+      </ul>
+    </div>
+
+    <h3>해결 방향</h3>
+    <ul>
+      <li><b>내 수업 최단 진입 경로 추가</b> — 구조 개편이 안 될 시 대응책으로 서브메뉴(메뉴 스플릿)와 메인 페이지 플로팅 버튼 추가</li>
+      <li><b>수업현황과 출석부를 연결하는 장치 추가</b> — 수업현황 페이지에 출석부 바로가기 버튼</li>
+      <li><b>시각적 피드백</b> — 표 형태의 수업정보 대신 주요 정보 순으로 한눈에 볼 수 있는 직관적 인터페이스</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-no">07</div>
+    <h2>주요 개선 사항</h2>
+
+    <h3>1. 메인 네비게이션 · 하단 탭바</h3>
+    <div class="diff">
+      <div class="col asis">
+        <h4>As-is</h4>
+        <p>드롭다운 메뉴로 윙키 서비스 이해도가 없는 사용자의 탐색이 어려움. 하단 탭바 아이콘이 복잡하고 대비가 낮음.</p>
+      </div>
+      <div class="col tobe">
+        <h4>To-be</h4>
+        <p>드롭다운 → <b>탭버튼 스타일</b>로 변경해 탐색을 쉽게. 학습팁은 끌 수 있는 툴박스로. 하단 탭바 아이콘은 간소화하고 혼잡도를 낮추며 대비를 올려 사용자가 머무는 페이지를 빠르게 인지.</p>
+      </div>
+    </div>
+
+    <h3>2. 튜터 등급 체계</h3>
+    <div class="diff">
+      <div class="col asis">
+        <h4>As-is</h4>
+        <p>대부분의 사용자가 등급의 차순을 이해하지 못함. 특히 특별튜터·전문튜터를 등급 차이보다 전문분야 차이로 인식.</p>
+      </div>
+      <div class="col tobe">
+        <h4>To-be</h4>
+        <p><b>일반 → 전문 → 특별</b> 순서를 명시. 특별튜터부터 그룹수업 개설로 추가 수익 가능함을 표기. 번역 시 레이아웃 변화가 없도록, 최소 16px 기준으로 간소화하여 해외 사용자가 번역 없이도 이해할 수 있도록 설계.</p>
+      </div>
+    </div>
+
+    <h3>3. 내 수업 페이지 개편</h3>
+    <ul>
+      <li>서브메뉴(메뉴스플릿) + 메인 페이지 플로팅 버튼으로 <b>3뎁스 → 1뎁스</b> 단축</li>
+      <li>복잡한 취소·환불 정책도 이해할 수 있는 <b>진행 상태 뱃지</b></li>
+      <li>재사용을 고려한 컴포넌트 구조 — 정보 노출 순서는 달라도 위계·스타일은 동일하게 유지</li>
+    </ul>
+
+    <div class="callout">
+      <h3>수업 카드 레이아웃 (1440px 기준 반응형)</h3>
+      <ul>
+        <li>카드 크기 328 × 254px</li>
+        <li>과목 정보 (과목명, 레벨) · 주문번호 · 빠른매칭 여부 · 수업 시간 · 다음 수업 일정 · 튜터 프로필 · 수업 진행 상태 뱃지</li>
+        <li>카드 하단 액션: <b>강의실 입장(강조)</b> · 출석부 보기 · 채팅</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-no">08</div>
+    <h2>검증 방법</h2>
+    <p>AS-IS 페이지 대비 TO-BE 페이지가 더 효과적인지 <b>사용자 설문 및 행동 데이터</b> 기반으로 검증.</p>
+  </section>
+
+  <section>
+    <div class="sec-no">09</div>
+    <h2>결과</h2>
+    <div class="kpi">
+      <div class="stat">
+        <div class="label">"빠른매칭 버튼이 어떤 기능인지 예상할 수 있었나요?"<br>긍정 답변 비율</div>
+        <div class="num">38% <small>→</small> <span class="up">63%</span></div>
+      </div>
+      <div class="stat">
+        <div class="label">목표 완료 시간</div>
+        <div class="num"><span class="up">단축</span></div>
+      </div>
+      <div class="stat">
+        <div class="label">신청 완료율</div>
+        <div class="num"><span class="up">증가</span></div>
+      </div>
+    </div>
+    <p>예상했던 문제들을 대부분 검증할 수 있었고, 목표한 KPI를 달성했습니다.</p>
+  </section>
+
+  <hr>
+
+  <footer class="bot">
+    <a href="/work/">← 목록으로</a>
+    <a href="/wingkey1/">원본(이미지 중심) 보기</a>
+  </footer>
+
+</main>
+</body>
+</html>
