@@ -89,6 +89,15 @@
   .kpi .stat .num small{font-size:16px;font-weight:500;color:var(--fg-muted);margin:0 6px}
   .kpi .stat .num .up{color:var(--accent)}
 
+  /* Figure */
+  figure{margin:20px 0 8px;padding:0}
+  figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  figcaption{font-size:13px;color:var(--fg-muted);margin-top:8px;text-align:center}
+
+  /* Cover */
+  .cover{margin:0 0 32px;border-radius:var(--radius);overflow:hidden;line-height:0}
+  .cover img{display:block;width:100%;height:auto}
+
   /* Divider */
   hr{border:0;border-top:1px dashed var(--line);margin:32px 0}
 
@@ -106,6 +115,10 @@
 </nav>
 
 <main>
+
+  <figure class="cover">
+    <img src="img/cover.png" alt="윙키 외국어학습회화 앱 빠른매칭 안정화 및 사업화 (2023.03–2024.01)">
+  </figure>
 
   <header class="hero">
     <div class="eyebrow">Case study · 외국어 학습 플랫폼</div>
@@ -154,6 +167,11 @@
       <li>"수업을 결제했는데 결제 내역은 어디서 볼 수 있나요?"</li>
       <li>"강의실 입장 오류가 너무 많아요"</li>
     </ul>
+
+    <figure>
+      <img src="img/voc.png" alt="User Research — 익숙하지 않은 플로우로 어려움을 겪는 사용자들, 주요 VOC 모음">
+      <figcaption>배포 전 테스터 인터뷰로 수집한 주요 VOC</figcaption>
+    </figure>
   </section>
 
   <section>
@@ -247,6 +265,11 @@
       </div>
     </div>
 
+    <figure>
+      <img src="img/nav.png" alt="UI 개선 — 튜터 프로필을 강화하고 직관적인 UI 구조로 변경. AS-IS/TO-BE 비교.">
+      <figcaption>AS-IS(드롭다운 + 전체 필터) → TO-BE(개인수업/그룹수업 탭 + 빠른매칭 강조)</figcaption>
+    </figure>
+
     <h3>2. 튜터 등급 체계</h3>
     <div class="diff">
       <div class="col asis">
@@ -258,6 +281,11 @@
         <p><b>일반 → 전문 → 특별</b> 순서를 명시. 특별튜터부터 그룹수업 개설로 추가 수익 가능함을 표기. 번역 시 레이아웃 변화가 없도록, 최소 16px 기준으로 간소화하여 해외 사용자가 번역 없이도 이해할 수 있도록 설계.</p>
       </div>
     </div>
+
+    <figure>
+      <img src="img/grade.png" alt="튜터 등급 체계 — AS-IS는 텍스트만 나열, TO-BE는 왕관 색상·형태로 차순을 시각화">
+      <figcaption>등급을 색상·심볼로 시각화해 등급 차순을 직관적으로 전달</figcaption>
+    </figure>
 
     <h3>3. 내 수업 페이지 개편</h3>
     <ul>
@@ -291,14 +319,32 @@
         <div class="num">38% <small>→</small> <span class="up">63%</span></div>
       </div>
       <div class="stat">
-        <div class="label">목표 완료 시간</div>
-        <div class="num"><span class="up">단축</span></div>
+        <div class="label">버튼 가시성 — 긍정 답변</div>
+        <div class="num"><span class="up">+14%p</span></div>
       </div>
       <div class="stat">
         <div class="label">신청 완료율</div>
-        <div class="num"><span class="up">증가</span></div>
+        <div class="num"><span class="up">+5%</span></div>
+      </div>
+      <div class="stat">
+        <div class="label">Misclick rate</div>
+        <div class="num"><span class="up">-12%</span></div>
+      </div>
+      <div class="stat">
+        <div class="label">평균 완료 시간 (목표)</div>
+        <div class="num">117.0s <small>→</small> <span class="up">51.8s</span></div>
+      </div>
+      <div class="stat">
+        <div class="label">"신청 과정이 더 쉬웠는가?"</div>
+        <div class="num"><span class="up">Yes 67%</span></div>
       </div>
     </div>
+
+    <figure>
+      <img src="img/result.png" alt="UI 인사이트 — 목표완료시간 단축, 신청완료율 증가, Misclick rate 감소 등 KPI 결과">
+      <figcaption>AS-IS 117.0s → TO-BE 51.8s · 긍정 답변 38% → 63% · Misclick -12%</figcaption>
+    </figure>
+
     <p>예상했던 문제들을 대부분 검증할 수 있었고, 목표한 KPI를 달성했습니다.</p>
   </section>
 
