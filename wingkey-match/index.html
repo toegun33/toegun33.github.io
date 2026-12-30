@@ -83,11 +83,12 @@
 
   /* 이미지: 파일 하나당 figure 하나 */
   .stage{display:grid;gap:24px;background:var(--stage);border-radius:var(--radius);padding:32px;align-items:start}
-  .stage.plain.wide{padding:0;background:none}
   .stage.white{background:var(--surface);border:1px solid var(--line)}
   .stage.two{grid-template-columns:1fr 1fr}
   .stage.three{grid-template-columns:repeat(3,1fr)}
-  .stage.wide{padding:clamp(32px,4cqw,72px)}
+  /* 가로폭 전체 영역은 배경 박스 없이, 흰 화면이 묻히지 않게 윤곽만 준다 */
+  .stage.wide{padding:0;background:none;border-radius:0}
+  .stage.tutor img,.stage.menu img,.stage.feedback img,.stage.cta img{filter:drop-shadow(0 0 .6px rgba(0,0,0,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.07))}
   .stage.menu{grid-template-columns:763fr 739fr 1236fr}
   .stage.menu.wide > *,.stage.feedback > *{width:100%}
   .stage.menu.wide,.stage.feedback,.stage.cta{gap:clamp(24px,3cqw,56px)}
@@ -95,6 +96,7 @@
   .stage.tutor{grid-template-columns:minmax(0,560px) minmax(0,476px);justify-content:center;gap:clamp(16px,6cqw,120px)}
   .stage.white figure{max-width:800px;width:100%;justify-self:center}
   .stage.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,1.3cqw,26px);padding:0;background:none;border-radius:0}
+  .stage.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.6cqw,32px)}
   .stage.phones{grid-template-columns:300px 300px;justify-content:center;gap:64px}
   figure{display:flex;flex-direction:column;gap:12px}
   img{display:block;width:100%;height:auto;border-radius:8px}
@@ -102,7 +104,8 @@
   figcaption{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;font-weight:500}
   figcaption.tobe{color:var(--accent);font-weight:700}
   .six img{aspect-ratio:360/739;background:#fff;object-fit:contain;border:1px solid var(--line);border-radius:clamp(18px,2.2cqw,40px)}
-  .six figcaption{font-size:16px;color:var(--fg)}
+  .five img{border:1px solid #D9D6D0;border-radius:clamp(12px,1.2cqw,22px)}
+  .six figcaption,.five figcaption{font-size:16px;color:var(--fg)}
 
   footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:28px;font-size:15px;color:var(--sub)}
 
@@ -122,12 +125,13 @@
     .stage.three figure{width:100%;max-width:340px}
     .wide{--gut:24px}
     .cover.wide img{aspect-ratio:16/9}
-    .stage.wide{padding:20px 16px}
     .stage.menu.wide{grid-template-columns:1fr}
     .stage.tutor{grid-template-columns:932fr 792fr}
     .stage.cta{grid-template-columns:1fr 1fr;gap:16px}
-    .stage.six{--gut:0px;grid-template-columns:repeat(6,min(62cqw,300px));gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
-    .stage.six figure{scroll-snap-align:start}
+    .stage.six{grid-template-columns:repeat(6,min(62cqw,300px))}
+    .stage.five{grid-template-columns:repeat(5,min(62cqw,300px))}
+    .stage.six,.stage.five{--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.six figure,.stage.five figure{scroll-snap-align:start}
     .stage.six img{border-radius:28px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::after{transition:none}}
@@ -365,9 +369,26 @@
       <p class="kicker">와이어프레임</p>
       <h2>빠른매칭 진입부터 결제까지 다섯 화면으로 정리했습니다</h2>
     </div>
-    <div class="stage one plain wide">
+    <div class="stage five wide" tabindex="0" role="group" aria-label="와이어프레임 화면 5개">
       <figure>
-        <img src="img/wireframe.png" width="1600" height="679" alt="빠른매칭 와이어프레임 다섯 화면: 튜터 목록, 과목 선택, 수업 정보, 결제 정보, 결제 수단" loading="lazy">
+        <img src="img/wire-1.png" width="284" height="586" alt="와이어프레임 1: 튜터 목록 화면" loading="lazy">
+        <figcaption>1. 튜터 목록</figcaption>
+      </figure>
+      <figure>
+        <img src="img/wire-2.png" width="284" height="586" alt="와이어프레임 2: 과목 선택 화면" loading="lazy">
+        <figcaption>2. 과목 선택</figcaption>
+      </figure>
+      <figure>
+        <img src="img/wire-3.png" width="284" height="586" alt="와이어프레임 3: 수업 정보 화면" loading="lazy">
+        <figcaption>3. 수업 정보</figcaption>
+      </figure>
+      <figure>
+        <img src="img/wire-4.png" width="284" height="586" alt="와이어프레임 4: 결제 정보 화면" loading="lazy">
+        <figcaption>4. 결제 정보</figcaption>
+      </figure>
+      <figure>
+        <img src="img/wire-5.png" width="284" height="586" alt="와이어프레임 5: 결제 수단 화면" loading="lazy">
+        <figcaption>5. 결제 수단</figcaption>
       </figure>
     </div>
   </section>
@@ -503,7 +524,7 @@
     </div>
     <div class="stage three feedback wide">
       <figure>
-        <img src="img/feedback-day.png" width="619" height="500" alt="수업 요일을 덜 고르면 주 3회 이상 선택하라는 안내가 나타나는 화면" loading="lazy">
+        <img src="img/feedback-day.png" width="619" height="492" alt="수업 요일을 덜 고르면 주 3회 이상 선택하라는 안내가 나타나는 화면" loading="lazy">
       </figure>
       <figure>
         <img src="img/feedback-period.png" width="619" height="756" alt="수업 시작 날짜를 고르면 수업 기간과 소멸 안내가 나타나는 화면" loading="lazy">
