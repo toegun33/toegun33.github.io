@@ -5,7 +5,8 @@
   var CASES=[
     {id:'class',find:/윙키\s*내\s*수업/,to:'/wingkey-class/',img:'/wingkey-class/img/cover.jpg',at:'85%'},
     {id:'match',find:/윙키\s*빠른매칭/,to:'/wingkey-match/'},
-    {id:'referral',title:'윙키 친구추천 현황 개선',to:'/wingkey-referral/',img:'/wingkey-referral/img/cover.jpg',at:'98%'}
+    {id:'referral',title:'윙키 친구추천 현황 개선',to:'/wingkey-referral/',img:'/wingkey-referral/img/cover.jpg',at:'98%'},
+    {id:'style',title:'윙키 디자인 스타일 개편',to:'/wingkey-style/',img:'/wingkey-style/img/cover.jpg',at:'95%'}
   ];
   var css='a[data-wk]{cursor:pointer}'+
     'a[data-wk] [data-framer-name="Wrap"]::after{content:"윙키 사례 · 총 '+CASES.length+'개";position:absolute;z-index:3;top:16px;left:16px;'+
