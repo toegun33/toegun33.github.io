@@ -31,21 +31,7 @@
 </style><!-- Start of headEnd -->
     
     <!-- End of headEnd -->
-<script>
-/* 윙키 카드를 새 페이지(/wingkey-match/)로 연결. 되돌리려면 이 script 블록만 지우면 된다. */
-(function(){
-  var TO='/wingkey-match/';
-  function card(e){var a=e.target.closest&&e.target.closest('a[href]');
-    if(!a)return null;var p=a.getAttribute('href').replace(/\/$/,'');
-    return /(^|\/)wingkey1$/.test(p)||a.getAttribute('href')===TO?a:null}
-  ['pointerover','pointerdown','focusin'].forEach(function(t){
-    addEventListener(t,function(e){var a=card(e);if(a&&a.getAttribute('href')!==TO)a.setAttribute('href',TO)},true)});
-  addEventListener('click',function(e){var a=card(e);
-    if(!a)return;a.setAttribute('href',TO);e.stopImmediatePropagation();
-    if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    e.preventDefault();location.assign(TO)},true);
-})();
-</script>
+<script src="/wingkey-cards.js"></script>
 </head>
 <body>
     <script async src="https://events.framer.com/script?v=2" data-fid="11d8b4ccce9bf4ec81d88ad6673618041b131d8b8d2996a075b4eec49f13a3d8" data-no-nt></script>
