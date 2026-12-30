@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko-KR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>윙키 내 수업 페이지 개편 | heizenbug</title>
+<meta name="description" content="흩어진 수업, 출석, 결제 정보를 한 페이지에 모은 윙키 내 수업 페이지 개편 케이스 스터디.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+<style>
+  :root{--bg:#FAFAF8;--fg:#1A1A1A;--sub:#4A4A4A;--muted:#6F6C67;--line:#E8E6E1;--surface:#FFFFFF;
+    --stage:#F0F0F0;--accent:#B4532F;--accent-soft:#F7E8E1;--radius:14px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Noto Sans KR',sans-serif;
+    font-size:17px;line-height:1.7;letter-spacing:-0.01em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:4px}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  /* 레이아웃: 간격은 모두 gap 으로만 준다 */
+  .page{max-width:1088px;margin:0 auto;padding:28px 24px 96px;display:flex;flex-direction:column;gap:112px}
+  .top{display:flex;flex-direction:column;gap:40px}
+  nav{display:flex;gap:28px;font-size:14px;color:var(--muted)}
+  nav .active{color:var(--fg);font-weight:600}
+  section{display:flex;flex-direction:column;gap:36px}
+
+  /* 텍스트 */
+  .head{display:flex;flex-direction:column;gap:12px;max-width:760px}
+  .kicker{font-size:15px;font-weight:600;color:var(--accent)}
+  h1{font-size:44px;line-height:1.25;letter-spacing:-0.025em;font-weight:700;text-wrap:balance}
+  h2{font-size:32px;line-height:1.35;letter-spacing:-0.02em;font-weight:700;text-wrap:balance}
+  h3{font-size:18px;line-height:1.5;font-weight:600}
+  .lede{font-size:18px;color:var(--sub)}
+  .meta{display:flex;flex-wrap:wrap;gap:16px 48px}
+  .meta .item{display:flex;flex-direction:column;gap:2px}
+  .meta .k{font-size:14px;color:var(--muted)}
+  .meta .v{font-size:16px;font-weight:500}
+
+  /* 수치 */
+  .lead-stat{display:flex;flex-direction:column;gap:8px;max-width:760px}
+  .big{font-size:60px;line-height:1.15;font-weight:700;letter-spacing:-0.03em;color:var(--accent)}
+  .label{color:var(--sub);font-size:16px;line-height:1.55}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .stat{display:flex;flex-direction:column;gap:6px}
+  .num{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-0.02em}
+
+  /* 설명 3단 */
+  .points{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .point{display:flex;flex-direction:column;gap:6px}
+  .point p,.col p{color:var(--sub);font-size:16px;line-height:1.6}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:32px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .col{display:flex;flex-direction:column;gap:8px}
+  .goal{display:flex;flex-direction:column;gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:32px}
+  .goal > h3{font-size:22px}
+  .goal > p{color:var(--sub);font-size:16px}
+
+  /* 인터뷰 */
+  .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .voice{display:flex;flex-direction:column;gap:12px}
+  .quote{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;font-size:16px;line-height:1.55}
+
+  /* 문제 목록: 집중한 문제만 펼치고 나머지는 접는다 */
+  .problems{display:flex;flex-direction:column;gap:12px}
+  .problem{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px}
+  .problem:not([open]):not(.focus){gap:0}
+  .problem.focus{background:var(--accent-soft);border-color:#EED6CB;padding:28px 24px}
+  .problem.focus h3{font-size:22px}
+  .problem:not([open]):not(.focus) .row{display:none}
+  summary{font-size:18px;font-weight:600;line-height:1.5;cursor:pointer;list-style:none;display:block;position:relative;padding-right:32px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";position:absolute;right:6px;top:8px;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+  details[open] > summary::after{transform:translateY(4px) rotate(225deg)}
+  .problem::details-content{display:flex;flex-direction:column;gap:14px}
+  .row{display:grid;grid-template-columns:56px 1fr;gap:16px;font-size:16px;line-height:1.6}
+  .term{color:var(--muted);font-weight:600}
+
+  /* 화면 시안: 본문 폭을 벗어나 브라우저 가로폭 가득 */
+  body{container-type:inline-size}
+  .wide{--gut:max(4cqw,(100cqw - 2200px)/2);margin-inline:calc(50% - 50cqw + var(--gut))}
+  .cover.wide img{aspect-ratio:21/9;object-fit:cover;object-position:top}
+
+  /* 이미지: 파일 하나당 figure 하나 */
+  .stage{display:grid;gap:24px;background:var(--stage);border-radius:var(--radius);padding:32px;align-items:start}
+  .stage.white{background:var(--surface);border:1px solid var(--line)}
+  .stage.two{grid-template-columns:1fr 1fr}
+  .stage.three{grid-template-columns:repeat(3,1fr)}
+  /* 가로폭 전체 영역은 배경 박스 없이, 흰 화면이 묻히지 않게 윤곽만 준다 */
+  .stage.wide{padding:0;background:none;border-radius:0}
+  .stage.tutor img,.stage.menu img,.stage.feedback img,.stage.cta img{filter:drop-shadow(0 0 .6px rgba(0,0,0,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.07))}
+  .stage.menu{grid-template-columns:763fr 739fr 1236fr}
+  .stage.menu.wide > *,.stage.feedback > *{width:100%}
+  .stage.menu.wide,.stage.feedback,.stage.cta{gap:clamp(24px,3cqw,56px)}
+  .stage.cta{grid-template-columns:repeat(4,minmax(0,420px));justify-content:space-between}
+  .stage.tutor{grid-template-columns:minmax(0,560px) minmax(0,476px);justify-content:center;gap:clamp(16px,6cqw,120px)}
+  .stage.white figure{max-width:800px;width:100%;justify-self:center}
+  .stage.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,1.3cqw,26px);padding:0;background:none;border-radius:0}
+  .stage.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.6cqw,32px)}
+  .stage.phones{grid-template-columns:300px 300px;justify-content:center;gap:64px}
+  figure{display:flex;flex-direction:column;gap:12px}
+  img{display:block;width:100%;height:auto;border-radius:8px}
+  .cover img{border-radius:var(--radius)}
+  figcaption{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;font-weight:500}
+  figcaption.tobe{color:var(--accent);font-weight:700}
+  .six img{aspect-ratio:360/739;background:#fff;object-fit:contain;border:1px solid var(--line);border-radius:clamp(18px,2.2cqw,40px)}
+  .five img{border:1px solid #D9D6D0;border-radius:clamp(12px,1.2cqw,22px)}
+  .six figcaption,.five figcaption{font-size:16px;color:var(--fg)}
+
+  footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:28px;font-size:15px;color:var(--sub)}
+
+  @media (max-width:820px){
+    .page{gap:80px;padding-bottom:64px}
+    h1{font-size:32px}
+    h2{font-size:25px}
+    .big{font-size:42px}
+    .points,.voices,.split{grid-template-columns:1fr;gap:20px}
+    .stats{grid-template-columns:1fr 1fr;gap:24px 20px}
+    .stats .stat:first-child{grid-column:1/-1}
+    .num{font-size:25px}
+    .goal,.split{padding:22px}
+    .stage{padding:20px 16px;gap:16px}
+    .stage.phones{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.three{grid-template-columns:1fr;justify-items:center}
+    .stage.three figure{width:100%;max-width:340px}
+    .wide{--gut:24px}
+    .cover.wide img{aspect-ratio:16/9}
+    .stage.menu.wide{grid-template-columns:1fr}
+    .stage.tutor{grid-template-columns:932fr 792fr}
+    .stage.cta{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.six{grid-template-columns:repeat(6,min(62cqw,300px))}
+    .stage.five{grid-template-columns:repeat(5,min(62cqw,300px))}
+    .stage.six,.stage.five{--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.six figure,.stage.five figure{scroll-snap-align:start}
+    .stage.six img{border-radius:28px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::after{transition:none}}
+
+  /* 내 수업 개편 페이지 전용 */
+  .stage.shots{padding:0;background:none;border-radius:0;gap:clamp(20px,2.6cqw,48px)}
+  .stage.shots img{border:1px solid #D9D6D0;border-radius:clamp(8px,.9cqw,16px)}
+  .stage.asis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stage.flows{grid-template-columns:1fr 1fr}
+  .stage.final{grid-template-columns:minmax(0,2000fr) minmax(0,680fr)}
+  .stage.after{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+  .stage.pair{grid-template-columns:1fr 1fr}
+  .stage.drawer{grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;gap:clamp(20px,5cqw,88px)}
+  .states{display:flex;flex-wrap:wrap;gap:10px;list-style:none}
+  .states li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:16px;font-weight:600}
+  .states li.off{color:var(--muted);font-weight:500}
+  .checks{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  .check{display:grid;grid-template-columns:1fr 1.1fr 1.4fr;gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .check p{font-size:16px;line-height:1.6;color:var(--sub)}
+  .check .num{font-size:28px;color:var(--accent)}
+  @media (max-width:820px){
+    .stage.asis{grid-template-columns:repeat(3,min(72cqw,320px));--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.asis figure{scroll-snap-align:start}
+    .stage.flows,.stage.final,.stage.after,.stage.pair{grid-template-columns:1fr;gap:28px}
+    .stage.final figure:nth-child(2){max-width:300px;justify-self:center}
+    .stage.drawer{grid-template-columns:1fr 1fr;gap:16px}
+    .check{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <nav aria-label="주요 메뉴">
+      <a href="/">home</a>
+      <a href="/about/">about</a>
+      <a href="/work/" class="active">work</a>
+    </nav>
+    <div class="cover wide">
+      <img src="img/cover.jpg" width="1920" height="1080" alt="개편한 내 수업 페이지의 PC 화면과 모바일 화면">
+    </div>
+    <div class="head">
+      <h1>흩어진 수업 정보를 ‘내&nbsp;수업’ 한곳에 모으는 설계</h1>
+      <p class="lede">결제한 수업을 찾기 어렵고 출석과 결제 내역도 따로 봐야 했던 윙키의 내 수업 페이지를 다시 설계한 프로젝트입니다. 디자인을 확정했고, 2차 개발에 적용할 예정입니다.</p>
+    </div>
+    <div class="meta">
+      <div class="item">
+        <p class="k">서비스</p>
+        <p class="v">윙키 올인원 외국어 학습 회화 앱</p>
+      </div>
+      <div class="item">
+        <p class="k">회사</p>
+        <p class="v">(주)글로벌폰유학</p>
+      </div>
+      <div class="item">
+        <p class="k">역할</p>
+        <p class="v">UX/UI 설계</p>
+      </div>
+      <div class="item">
+        <p class="k">유형</p>
+        <p class="v">EdTech 기반 B2C 하이브리드 앱</p>
+      </div>
+      <div class="item">
+        <p class="k">진행 상태</p>
+        <p class="v">디자인 확정, 2차 개발 적용 예정</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="problem">
+    <div class="head">
+      <p class="kicker">문제</p>
+      <h2>결제한 뒤에 내 수업을 찾지 못했습니다</h2>
+      <p class="lede">배포 전 테스터 인터뷰와 VOC에서 결제 후 수업 현황에 들어가지 못하거나, 출석부에서 수업을 찾지 못한다는 의견이 나왔습니다. 수업이 소멸된 뒤 환불을 신청하는 일도 있었습니다. 전체 조사는 <a href="/wingkey-match/#problem" style="text-decoration:underline;text-underline-offset:4px">빠른매칭 사례</a>에 정리했습니다.</p>
+    </div>
+    <div class="stage asis shots wide" tabindex="0" role="group" aria-label="기존 화면 3개">
+      <figure>
+        <img src="img/asis-1.png" width="720" height="852" alt="기존 튜터 수업 내역 화면: 수업 수와 상태를 표로 보여 준다" loading="lazy">
+        <figcaption>내 수업(튜터) 수업 내역</figcaption>
+      </figure>
+      <figure>
+        <img src="img/asis-2.png" width="720" height="852" alt="기존 학생 결제 내역 화면: 결제일과 수업 스케줄을 표로 보여 준다" loading="lazy">
+        <figcaption>내 수업(학생) 결제 내역</figcaption>
+      </figure>
+      <figure>
+        <img src="img/asis-3.png" width="720" height="852" alt="기존 출석부 화면: 탭과 필터로 수업을 고른다" loading="lazy">
+        <figcaption>내 출석부</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>깊은 진입 경로</h3>
+        <p>PC에서는 로그인, My, 내 수업(학생), 진행중 수업까지 3뎁스를 거쳐야 했습니다.</p>
+      </div>
+      <div class="point">
+        <h3>나뉜 정보</h3>
+        <p>결제 정보와 출석 현황이 서로 다른 화면에 있고 표기 방식도 달랐습니다.</p>
+      </div>
+      <div class="point">
+        <h3>부족한 안내</h3>
+        <p>수업 기간과 소멸 조건을 알려 주는 안내가 부족했습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">가설과 목표</p>
+      <h2>한 페이지에서 확인하면 찾는 시간이 줄어들 것이다</h2>
+      <p class="lede">결제 내역, 출석 현황, 수업 현황을 하나의 페이지에서 확인할 수 있으면 정보 탐색 시간이 줄고 만족도가 올라간다는 가설을 세웠습니다.</p>
+    </div>
+    <div class="split">
+      <div class="col">
+        <h3>대상 사용자</h3>
+        <p>외국어 회화를 공부하는 20대 여성 (윙키의 주 사용자)</p>
+      </div>
+      <div class="col">
+        <h3>사용자 니즈</h3>
+        <p>앱 사용법을 빠르게 익히고 싶다</p>
+        <p>바쁜 일정 속에서 짧은 시간을 활용하고 싶다</p>
+        <p>출석, 학습 진행, 비용을 한눈에 보고 싶다</p>
+      </div>
+    </div>
+    <div class="goal">
+      <h3>목표: 수업 정보를 더 빠르고 쉽게 확인한다</h3>
+      <div class="stats">
+        <div class="stat">
+          <p class="num">−30%</p>
+          <p class="label">수업 정보를 찾는 평균 시간 (클릭 수 기준)</p>
+        </div>
+        <div class="stat">
+          <p class="num">−40%</p>
+          <p class="label">결제 내역과 출석 현황을 찾는 페이지의 이탈률</p>
+        </div>
+        <div class="stat">
+          <p class="num">−50%</p>
+          <p class="label">“정보 찾기 어려움” 관련 불만 비율</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="solution">
+    <div class="head">
+      <p class="kicker">플로우</p>
+      <h2>자주 쓰는 버튼을 어디에 둘지 두 가지 안으로 비교했습니다</h2>
+      <p class="lede">목록에서 바로 처리하는 B안을 채택했고, 2차 개발에 적용하기로 했습니다.</p>
+    </div>
+    <div class="stage flows shots wide">
+      <figure>
+        <img src="img/flow-a.png" width="1900" height="1130" alt="A안 와이어프레임: 수업 카드를 누르면 상세에서 강의실, 채팅, 출석부를 확인한다" loading="lazy">
+        <figcaption>A안. 상세 화면에서 처리</figcaption>
+      </figure>
+      <figure>
+        <img src="img/flow-b.png" width="1933" height="1195" alt="B안 와이어프레임: 수업 카드에 강의실, 채팅, 출석부 버튼이 있다" loading="lazy">
+        <figcaption class="tobe">B안. 목록 카드에서 바로 처리 (채택)</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>A안</h3>
+        <p>목록은 단순하지만 강의실에 들어가거나 출석을 볼 때마다 상세 화면을 거칩니다.</p>
+      </div>
+      <div class="point">
+        <h3>B안</h3>
+        <p>강의실, 채팅, 출석부를 카드에서 바로 열고, 결제 정보만 상세에서 확인합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">수업 카드</p>
+      <h2>카드에는 지금 필요한 정보만 남겼습니다</h2>
+      <p class="lede">2뎁스를 거치지 않고, 카드에 너무 많은 정보를 담지 않는다는 원칙으로 정리했습니다.</p>
+    </div>
+    <div class="split">
+      <div class="col">
+        <h3>카드에 남긴 정보</h3>
+        <p>진행 상태, 수업 시간, 다음 수업, 튜터 프로필</p>
+        <p>강의실(강조), 출석부, 채팅 버튼</p>
+      </div>
+      <div class="col">
+        <h3>카드에서 뺀 정보</h3>
+        <p>과목명과 레벨, 이전 수업, 주문번호, 빠른매칭 여부</p>
+      </div>
+    </div>
+    <div class="col">
+      <h3>취소와 환불까지 한 단어로 보이는 진행 상태</h3>
+      <ul class="states">
+        <li>수업전</li>
+        <li>진행중</li>
+        <li class="off">수업완료</li>
+        <li>취소신청완료</li>
+        <li>환불신청완료</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">최종 디자인: 학생</p>
+      <h2>수업을 확인하고 바로 강의실로 들어가도록 설계했습니다</h2>
+      <p class="lede">PC와 모바일에서 같은 순서로 정보를 보여 주고, 버튼 위치만 화면 폭에 맞췄습니다.</p>
+    </div>
+    <div class="stage final shots wide">
+      <figure>
+        <img src="img/list-pc.png" width="2000" height="1694" alt="개편한 내 수업 PC 화면: 수업 카드 오른쪽에 강의실, 출석부, 채팅 버튼" loading="lazy">
+        <figcaption>PC</figcaption>
+      </figure>
+      <figure>
+        <img src="img/list-mobile.png" width="720" height="1797" alt="개편한 내 수업 모바일 화면: 수업 카드 아래에 강의실, 출석부, 채팅 버튼" loading="lazy">
+        <figcaption>모바일</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">최종 디자인: 상세와 튜터</p>
+      <h2>진행률부터 결제 정보까지 한 화면에 담았습니다</h2>
+    </div>
+    <div class="stage after shots wide">
+      <figure>
+        <img src="img/detail.png" width="1200" height="2294" alt="수업 상세 화면: 수업 현황, 튜터 정보, 결제 정보, 포인트 혜택" loading="lazy">
+        <figcaption>수업 상세</figcaption>
+      </figure>
+      <figure>
+        <img src="img/tutor-table.png" width="1900" height="1625" alt="튜터용 수업 목록: 학생별 상태, 수업명, 시간, 다음 수업과 버튼을 표로 정리" loading="lazy">
+        <figcaption>튜터용 수업 목록</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>수업 상세</h3>
+        <p>남은 횟수를 진행 막대로 보여 주고, 튜터와 결제 정보를 아래에 모았습니다.</p>
+      </div>
+      <div class="point">
+        <h3>튜터용 목록</h3>
+        <p>여러 학생의 수업을 비교하기 쉽도록 표로 정리하고, 같은 버튼을 행마다 두었습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">진입 경로</p>
+      <h2>메인에서 내 수업으로 바로 가는 길을 설계했습니다</h2>
+      <p class="lede">어드민 이슈가 있어 구조를 크게 바꾸는 대신, 메뉴를 나누고 바로가기를 더하는 최소한의 장치를 택했습니다.</p>
+    </div>
+    <div class="stage pair shots wide">
+      <figure>
+        <img src="img/menu-asis.png" width="1330" height="233" alt="기존 PC 상단 메뉴: 출석부, My, 채팅, 알림, 로그아웃이 한 줄에 놓임" loading="lazy">
+        <figcaption>PC 메뉴 AS-IS</figcaption>
+      </figure>
+      <figure>
+        <img src="img/menu-tobe.png" width="1330" height="852" alt="개선한 PC 상단 메뉴: 프로필 아이콘을 누르면 내 수업이 있는 메뉴가 열림" loading="lazy">
+        <figcaption class="tobe">PC 메뉴 TO-BE</figcaption>
+      </figure>
+    </div>
+    <div class="stage drawer shots wide">
+      <figure>
+        <img src="img/drawer-asis.png" width="720" height="1406" alt="기존 모바일 메뉴: 화면 전체를 덮는 목록" loading="lazy">
+        <figcaption>모바일 메뉴 AS-IS</figcaption>
+      </figure>
+      <figure>
+        <img src="img/drawer-tobe.png" width="780" height="1410" alt="개선한 모바일 메뉴: 오른쪽에서 열리는 서랍" loading="lazy">
+        <figcaption class="tobe">모바일 메뉴 TO-BE</figcaption>
+      </figure>
+    </div>
+    <div class="stage pair shots wide">
+      <figure>
+        <img src="img/tab-asis.png" width="1440" height="284" alt="기존 하단 탭 아이콘" loading="lazy">
+        <figcaption>하단 탭 AS-IS</figcaption>
+      </figure>
+      <figure>
+        <img src="img/tab-tobe.png" width="1440" height="284" alt="단순하게 바꾼 하단 탭 아이콘. 현재 위치는 채워서 표시" loading="lazy">
+        <figcaption class="tobe">하단 탭 TO-BE</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>프로필 메뉴</h3>
+        <p>내 정보, 내 수업, 즐겨찾기를 프로필 아이콘 아래로 모았습니다.</p>
+      </div>
+      <div class="point">
+        <h3>플로팅 버튼</h3>
+        <p>메인 화면 오른쪽에 학생용과 튜터용 내 수업 버튼을 띄웠습니다.</p>
+      </div>
+      <div class="point">
+        <h3>하단 탭 아이콘</h3>
+        <p>형태를 단순하게 바꾸고 현재 위치를 채워서 대비를 높였습니다.</p>
+      </div>
+    </div>
+    <div class="stage one shots">
+      <figure>
+        <img src="img/floating.png" width="1400" height="907" alt="메인 화면 오른쪽에 떠 있는 MyClass, Tutor MyClass 버튼" loading="lazy">
+        <figcaption>메인 화면의 플로팅 버튼</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">컴포넌트</p>
+      <h2>보여 주는 순서는 달라도 위계와 스타일은 같습니다</h2>
+      <p class="lede">내 수업과 수업 신청이 같은 카드 구조를 나눠 쓰도록 설계했습니다.</p>
+    </div>
+    <div class="stage drawer shots wide">
+      <figure>
+        <img src="img/card-class.png" width="720" height="693" alt="내 수업 페이지의 탭과 수업 카드" loading="lazy">
+        <figcaption>내 수업</figcaption>
+      </figure>
+      <figure>
+        <img src="img/card-apply.png" width="720" height="551" alt="수업 신청 페이지의 탭과 튜터 카드" loading="lazy">
+        <figcaption>수업 신청</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="plan">
+    <div class="head">
+      <p class="kicker">검증 계획</p>
+      <h2>2차 개발에 적용한 뒤 세 가지 목표로 확인할 계획입니다</h2>
+      <p class="lede">적용 전에 기존 화면의 수치를 기준값으로 남기고, 적용 후 같은 항목을 행동 데이터와 사용자 설문으로 비교합니다.</p>
+    </div>
+    <div class="checks">
+      <div class="check">
+        <h3>탐색 시간</h3>
+        <p class="num">30% 이상 단축</p>
+        <p>메인에서 내 수업, 출석부, 결제 정보에 도착할 때까지의 클릭 수를 비교할 계획입니다.</p>
+      </div>
+      <div class="check">
+        <h3>페이지 이탈률</h3>
+        <p class="num">40% 이상 감소</p>
+        <p>결제 내역과 출석 현황을 찾는 경로에서 떠나는 비율을 비교할 계획입니다.</p>
+      </div>
+      <div class="check">
+        <h3>관련 불만</h3>
+        <p class="num">50% 이상 감소</p>
+        <p>NPS 응답과 CS 문의 중 “정보 찾기 어려움”에 해당하는 비율을 비교할 계획입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="/work/">← 목록으로</a>
+    <a href="/wingkey-match/">윙키 빠른매칭 사례 →</a>
+  </footer>
+
+</div>
+</body>
+</html>
