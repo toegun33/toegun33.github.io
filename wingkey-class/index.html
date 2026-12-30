@@ -160,17 +160,34 @@
     .stage.drawer{grid-template-columns:1fr 1fr;gap:16px}
     .check{grid-template-columns:1fr}
   }
+  /* 윙키 사례 공통 메뉴 */
+  .navs{display:flex;flex-direction:column;gap:18px}
+  .cases{flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+  .cases .name{font-weight:600;color:var(--fg);padding-right:8px}
+  .cases a{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:7px 16px;line-height:1.5;color:var(--sub)}
+  .cases a:hover{border-color:var(--accent);text-decoration:none}
+  .cases a[aria-current]{background:var(--fg);border-color:var(--fg);color:#fff;font-weight:600}
+  @media (max-width:820px){.cases .name{flex-basis:100%}}
+  /* 윙키 사례 공통 메뉴 끝 */
 </style>
 </head>
 <body>
 <div class="page">
 
   <div class="top">
+    <div class="navs">
     <nav aria-label="주요 메뉴">
       <a href="/">home</a>
       <a href="/about/">about</a>
       <a href="/work/" class="active">work</a>
     </nav>
+    <nav class="cases" aria-label="윙키 사례">
+      <span class="name">윙키 사례</span>
+      <a href="/wingkey-match/">빠른매칭 안정화</a>
+      <a href="/wingkey-class/" aria-current="page">내 수업 개편</a>
+      <a href="/wingkey-referral/">친구추천 현황</a>
+    </nav>
+    </div>
     <div class="cover wide">
       <img src="img/cover.jpg" width="1920" height="1080" alt="개편한 내 수업 페이지의 PC 화면과 모바일 화면">
     </div>
@@ -480,7 +497,7 @@
 
   <footer>
     <a href="/work/">← 목록으로</a>
-    <a href="/wingkey-match/">윙키 빠른매칭 사례 →</a>
+    <a href="/wingkey-referral/">다음 윙키 사례: 친구추천 현황 →</a>
   </footer>
 
 </div>

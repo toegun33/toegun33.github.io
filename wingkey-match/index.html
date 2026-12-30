@@ -135,17 +135,34 @@
     .stage.six img{border-radius:28px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::after{transition:none}}
+  /* 윙키 사례 공통 메뉴 */
+  .navs{display:flex;flex-direction:column;gap:18px}
+  .cases{flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+  .cases .name{font-weight:600;color:var(--fg);padding-right:8px}
+  .cases a{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:7px 16px;line-height:1.5;color:var(--sub)}
+  .cases a:hover{border-color:var(--accent);text-decoration:none}
+  .cases a[aria-current]{background:var(--fg);border-color:var(--fg);color:#fff;font-weight:600}
+  @media (max-width:820px){.cases .name{flex-basis:100%}}
+  /* 윙키 사례 공통 메뉴 끝 */
 </style>
 </head>
 <body>
 <div class="page">
 
   <div class="top">
+    <div class="navs">
     <nav aria-label="주요 메뉴">
       <a href="/">home</a>
       <a href="/about/">about</a>
       <a href="/work/" class="active">work</a>
     </nav>
+    <nav class="cases" aria-label="윙키 사례">
+      <span class="name">윙키 사례</span>
+      <a href="/wingkey-match/" aria-current="page">빠른매칭 안정화</a>
+      <a href="/wingkey-class/">내 수업 개편</a>
+      <a href="/wingkey-referral/">친구추천 현황</a>
+    </nav>
+    </div>
     <div class="cover wide">
       <img src="img/cover.jpg" width="1920" height="1080" alt="윙키 앱과 웹의 튜터 목록 화면. 빠른 매칭 버튼이 상단에 강조되어 있다">
     </div>
@@ -339,7 +356,7 @@
     <div class="split">
       <div class="col">
         <h3>대상 사용자</h3>
-        <p>윙키를 써 본 적 없는 외국어 회화 공부 중인 20~30대</p>
+        <p>윙키를 써 본 적 없는 외국어 회화 공부 중인 20대 여성</p>
       </div>
       <div class="col">
         <h3>사용자 니즈</h3>
@@ -625,8 +642,7 @@
 
   <footer>
     <a href="/work/">← 목록으로</a>
-    <a href="/wingkey1/">이미지로 보는 원본 →</a>
-    <a href="/wingkey-class/">윙키 내 수업 개편 사례 →</a>
+    <a href="/wingkey-class/">다음 윙키 사례: 내 수업 개편 →</a>
   </footer>
 
 </div>

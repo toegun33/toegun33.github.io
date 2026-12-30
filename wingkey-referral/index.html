@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ko-KR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>윙키 친구추천 현황 | heizenbug</title>
+<meta name="description" content="사용자 웹과 앱, 관리자 웹에 친구추천 현황을 함께 설계한 윙키 케이스 스터디.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+<style>
+  :root{--bg:#FAFAF8;--fg:#1A1A1A;--sub:#4A4A4A;--muted:#6F6C67;--line:#E8E6E1;--surface:#FFFFFF;
+    --stage:#F0F0F0;--accent:#B4532F;--accent-soft:#F7E8E1;--radius:14px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Noto Sans KR',sans-serif;
+    font-size:17px;line-height:1.7;letter-spacing:-0.01em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:4px}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  /* 레이아웃: 간격은 모두 gap 으로만 준다 */
+  .page{max-width:1088px;margin:0 auto;padding:28px 24px 96px;display:flex;flex-direction:column;gap:112px}
+  .top{display:flex;flex-direction:column;gap:40px}
+  nav{display:flex;gap:28px;font-size:14px;color:var(--muted)}
+  nav .active{color:var(--fg);font-weight:600}
+  section{display:flex;flex-direction:column;gap:36px}
+
+  /* 텍스트 */
+  .head{display:flex;flex-direction:column;gap:12px;max-width:760px}
+  .kicker{font-size:15px;font-weight:600;color:var(--accent)}
+  h1{font-size:44px;line-height:1.25;letter-spacing:-0.025em;font-weight:700;text-wrap:balance}
+  h2{font-size:32px;line-height:1.35;letter-spacing:-0.02em;font-weight:700;text-wrap:balance}
+  h3{font-size:18px;line-height:1.5;font-weight:600}
+  .lede{font-size:18px;color:var(--sub)}
+  .meta{display:flex;flex-wrap:wrap;gap:16px 48px}
+  .meta .item{display:flex;flex-direction:column;gap:2px}
+  .meta .k{font-size:14px;color:var(--muted)}
+  .meta .v{font-size:16px;font-weight:500}
+
+  /* 수치 */
+  .lead-stat{display:flex;flex-direction:column;gap:8px;max-width:760px}
+  .big{font-size:60px;line-height:1.15;font-weight:700;letter-spacing:-0.03em;color:var(--accent)}
+  .label{color:var(--sub);font-size:16px;line-height:1.55}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .stat{display:flex;flex-direction:column;gap:6px}
+  .num{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-0.02em}
+
+  /* 설명 3단 */
+  .points{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .point{display:flex;flex-direction:column;gap:6px}
+  .point p,.col p{color:var(--sub);font-size:16px;line-height:1.6}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:32px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .col{display:flex;flex-direction:column;gap:8px}
+  .goal{display:flex;flex-direction:column;gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:32px}
+  .goal > h3{font-size:22px}
+  .goal > p{color:var(--sub);font-size:16px}
+
+  /* 인터뷰 */
+  .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .voice{display:flex;flex-direction:column;gap:12px}
+  .quote{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;font-size:16px;line-height:1.55}
+
+  /* 문제 목록: 집중한 문제만 펼치고 나머지는 접는다 */
+  .problems{display:flex;flex-direction:column;gap:12px}
+  .problem{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px}
+  .problem:not([open]):not(.focus){gap:0}
+  .problem.focus{background:var(--accent-soft);border-color:#EED6CB;padding:28px 24px}
+  .problem.focus h3{font-size:22px}
+  .problem:not([open]):not(.focus) .row{display:none}
+  summary{font-size:18px;font-weight:600;line-height:1.5;cursor:pointer;list-style:none;display:block;position:relative;padding-right:32px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";position:absolute;right:6px;top:8px;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+  details[open] > summary::after{transform:translateY(4px) rotate(225deg)}
+  .problem::details-content{display:flex;flex-direction:column;gap:14px}
+  .row{display:grid;grid-template-columns:56px 1fr;gap:16px;font-size:16px;line-height:1.6}
+  .term{color:var(--muted);font-weight:600}
+
+  /* 화면 시안: 본문 폭을 벗어나 브라우저 가로폭 가득 */
+  body{container-type:inline-size}
+  .wide{--gut:max(4cqw,(100cqw - 2200px)/2);margin-inline:calc(50% - 50cqw + var(--gut))}
+  .cover.wide img{aspect-ratio:21/9;object-fit:cover;object-position:top}
+
+  /* 이미지: 파일 하나당 figure 하나 */
+  .stage{display:grid;gap:24px;background:var(--stage);border-radius:var(--radius);padding:32px;align-items:start}
+  .stage.white{background:var(--surface);border:1px solid var(--line)}
+  .stage.two{grid-template-columns:1fr 1fr}
+  .stage.three{grid-template-columns:repeat(3,1fr)}
+  /* 가로폭 전체 영역은 배경 박스 없이, 흰 화면이 묻히지 않게 윤곽만 준다 */
+  .stage.wide{padding:0;background:none;border-radius:0}
+  .stage.tutor img,.stage.menu img,.stage.feedback img,.stage.cta img{filter:drop-shadow(0 0 .6px rgba(0,0,0,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.07))}
+  .stage.menu{grid-template-columns:763fr 739fr 1236fr}
+  .stage.menu.wide > *,.stage.feedback > *{width:100%}
+  .stage.menu.wide,.stage.feedback,.stage.cta{gap:clamp(24px,3cqw,56px)}
+  .stage.cta{grid-template-columns:repeat(4,minmax(0,420px));justify-content:space-between}
+  .stage.tutor{grid-template-columns:minmax(0,560px) minmax(0,476px);justify-content:center;gap:clamp(16px,6cqw,120px)}
+  .stage.white figure{max-width:800px;width:100%;justify-self:center}
+  .stage.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,1.3cqw,26px);padding:0;background:none;border-radius:0}
+  .stage.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.6cqw,32px)}
+  .stage.phones{grid-template-columns:300px 300px;justify-content:center;gap:64px}
+  figure{display:flex;flex-direction:column;gap:12px}
+  img{display:block;width:100%;height:auto;border-radius:8px}
+  .cover img{border-radius:var(--radius)}
+  figcaption{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;font-weight:500}
+  figcaption.tobe{color:var(--accent);font-weight:700}
+  .six img{aspect-ratio:360/739;background:#fff;object-fit:contain;border:1px solid var(--line);border-radius:clamp(18px,2.2cqw,40px)}
+  .five img{border:1px solid #D9D6D0;border-radius:clamp(12px,1.2cqw,22px)}
+  .six figcaption,.five figcaption{font-size:16px;color:var(--fg)}
+
+  footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:28px;font-size:15px;color:var(--sub)}
+
+  @media (max-width:820px){
+    .page{gap:80px;padding-bottom:64px}
+    h1{font-size:32px}
+    h2{font-size:25px}
+    .big{font-size:42px}
+    .points,.voices,.split{grid-template-columns:1fr;gap:20px}
+    .stats{grid-template-columns:1fr 1fr;gap:24px 20px}
+    .stats .stat:first-child{grid-column:1/-1}
+    .num{font-size:25px}
+    .goal,.split{padding:22px}
+    .stage{padding:20px 16px;gap:16px}
+    .stage.phones{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.three{grid-template-columns:1fr;justify-items:center}
+    .stage.three figure{width:100%;max-width:340px}
+    .wide{--gut:24px}
+    .cover.wide img{aspect-ratio:16/9}
+    .stage.menu.wide{grid-template-columns:1fr}
+    .stage.tutor{grid-template-columns:932fr 792fr}
+    .stage.cta{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.six{grid-template-columns:repeat(6,min(62cqw,300px))}
+    .stage.five{grid-template-columns:repeat(5,min(62cqw,300px))}
+    .stage.six,.stage.five{--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.six figure,.stage.five figure{scroll-snap-align:start}
+    .stage.six img{border-radius:28px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::after{transition:none}}
+
+  /* 친구추천 현황 페이지 전용 */
+  .stage.shots{padding:0;background:none;border-radius:0;gap:clamp(20px,2.6cqw,48px)}
+  .stage.shots img{border:1px solid #D9D6D0;border-radius:clamp(8px,.9cqw,16px)}
+  .stage.pair{grid-template-columns:1fr 1fr}
+  .stage.duo{grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;gap:clamp(20px,5cqw,88px)}
+  .stage.before{grid-template-columns:minmax(0,1700fr) minmax(0,934fr)}
+  .stage.widths{grid-template-columns:minmax(0,1700fr) minmax(0,1131fr) minmax(0,666fr)}
+  .stage.guide{grid-template-columns:minmax(0,1700fr) minmax(0,593fr) minmax(0,1050fr)}
+  .stage.result{grid-template-columns:minmax(0,623fr) minmax(0,1776fr) minmax(0,1700fr)}
+  .stage.trio{grid-template-columns:repeat(3,minmax(0,340px));justify-content:center;gap:clamp(20px,4cqw,72px)}
+  .stage.icons{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stage.entry{grid-template-columns:minmax(0,1900fr) minmax(0,480fr)}
+  .stage.invite{grid-template-columns:minmax(0,380px) minmax(0,460px);justify-content:center;align-items:center;gap:clamp(28px,6cqw,96px)}
+  .side-text{display:flex;flex-direction:column;gap:28px}
+  .stage.full{grid-template-columns:1fr}
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .refs{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 48px;border-top:1px solid var(--line)}
+  .refs li{display:flex;flex-direction:column;gap:4px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .refs a{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+  .refs p{font-size:16px;line-height:1.6;color:var(--sub)}
+  .refs .tag{font-size:14px;color:var(--muted)}
+  .table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.6}
+  .table th,.table td{text-align:left;vertical-align:top;padding:18px 20px 18px 0;border-bottom:1px solid var(--line)}
+  .table thead th{font-size:14px;font-weight:500;color:var(--muted);padding-block:10px}
+  .table tbody th{font-weight:600;width:18%}
+  .table td{color:var(--sub);width:41%}
+  .table td:last-child{color:var(--fg)}
+  .chips{display:flex;flex-wrap:wrap;gap:16px 24px;list-style:none}
+  .chips li{display:flex;align-items:center;gap:10px;font-size:16px}
+  .chips i{width:32px;height:32px;border-radius:8px;border:1px solid rgba(0,0,0,.1)}
+  @media (max-width:820px){
+    .stage.before,.stage.result,.stage.icons{grid-template-columns:1fr;gap:28px}
+    .stage.entry,.stage.invite{grid-template-columns:1fr;gap:28px}
+    .stage.admin{--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.admin figure{scroll-snap-align:start}
+    .stage.full.admin{grid-template-columns:760px}
+    .stage.pair.admin{grid-template-columns:620px 560px}
+    .stage.full.admin figcaption{text-align:left}
+    .stage.entry figure:nth-child(2),.stage.invite figure{width:100%;max-width:300px;justify-self:center}
+    .stage.duo{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.before figure:nth-child(2),.stage.result figure:first-child{width:100%;max-width:300px;justify-self:center}
+    .stage.widths,.stage.guide,.stage.trio{--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.widths{grid-template-columns:min(86cqw,400px) min(62cqw,300px) min(52cqw,240px)}
+    .stage.guide{grid-template-columns:min(86cqw,400px) min(52cqw,240px) min(70cqw,320px)}
+    .stage.trio{grid-template-columns:repeat(3,min(56cqw,260px));justify-content:start}
+    .stage.widths figure,.stage.guide figure,.stage.trio figure{scroll-snap-align:start}
+    .quotes,.refs{grid-template-columns:1fr}
+    .table,.table tbody,.table tr,.table th,.table td{display:block;width:100%!important}
+    .table thead{display:none}
+    .table tr{padding:18px 0;border-bottom:1px solid var(--line)}
+    .table tbody th,.table td{border:0;padding:0}
+    .table td{padding-top:6px}
+    .table td::before{content:attr(data-k);display:block;font-size:14px;color:var(--muted)}
+  }
+  /* 윙키 사례 공통 메뉴 */
+  .navs{display:flex;flex-direction:column;gap:18px}
+  .cases{flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+  .cases .name{font-weight:600;color:var(--fg);padding-right:8px}
+  .cases a{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:7px 16px;line-height:1.5;color:var(--sub)}
+  .cases a:hover{border-color:var(--accent);text-decoration:none}
+  .cases a[aria-current]{background:var(--fg);border-color:var(--fg);color:#fff;font-weight:600}
+  @media (max-width:820px){.cases .name{flex-basis:100%}}
+  /* 윙키 사례 공통 메뉴 끝 */
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div class="navs">
+    <nav aria-label="주요 메뉴">
+      <a href="/">home</a>
+      <a href="/about/">about</a>
+      <a href="/work/" class="active">work</a>
+    </nav>
+    <nav class="cases" aria-label="윙키 사례">
+      <span class="name">윙키 사례</span>
+      <a href="/wingkey-match/">빠른매칭 안정화</a>
+      <a href="/wingkey-class/">내 수업 개편</a>
+      <a href="/wingkey-referral/" aria-current="page">친구추천 현황</a>
+    </nav>
+    </div>
+    <div class="cover wide">
+      <img src="img/cover.jpg" width="1920" height="1080" alt="친구추천 현황 행을 더한 관리자 웹과 친구초대현황 모바일 화면">
+    </div>
+    <div class="head">
+      <h1>친구추천 현황을 사용자 화면과 관리자 웹에서 함께 보는&nbsp;설계</h1>
+      <p class="lede">친구를 초대한 사용자는 초대 결과를, 운영자는 회원별 추천 내역을 확인할 수 있도록 윙키의 사용자 웹과 앱, 관리자 웹을 동시에 개선한 프로젝트입니다. 실제 서비스에 적용되었습니다.</p>
+    </div>
+    <div class="meta">
+      <div class="item">
+        <p class="k">서비스</p>
+        <p class="v">윙키 올인원 외국어 학습 회화 앱</p>
+      </div>
+      <div class="item">
+        <p class="k">회사</p>
+        <p class="v">(주)글로벌폰유학</p>
+      </div>
+      <div class="item">
+        <p class="k">역할</p>
+        <p class="v">UX/UI 설계</p>
+      </div>
+      <div class="item">
+        <p class="k">적용 화면</p>
+        <p class="v">사용자 웹과 앱, 관리자 웹</p>
+      </div>
+      <div class="item">
+        <p class="k">진행 상태</p>
+        <p class="v">서비스에 적용</p>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="head">
+      <p class="kicker">계기</p>
+      <h2>친구추천 시스템이 새로 생기면서 여러 화면이 함께 바뀌어야 했습니다</h2>
+      <p class="lede">친구추천 시스템을 새로 도입하게 되어, 기존 화면에서 무엇이 달라져야 하는지 변경 사양을 작성했습니다. 사용자에게 보이는 화면뿐 아니라 운영자가 쓰는 관리자 웹도 대상이었습니다.</p>
+    </div>
+  </section>
+
+  <section id="scope">
+    <div class="head">
+      <p class="kicker">개선 범위</p>
+      <h2>한 번의 초대를 사용자와 운영자가 각자의 화면에서 봅니다</h2>
+      <p class="lede">초대부터 포인트 지급까지의 단계마다 두 화면에 무엇을 보여 줄지 나란히 정리했습니다.</p>
+    </div>
+    <table class="table">
+      <thead><tr><th scope="col">단계</th><th scope="col">사용자 웹과 앱</th><th scope="col">관리자 웹</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">초대</th><td data-k="사용자 웹과 앱">마이페이지 배너에서 들어가 초대 링크를 복사</td><td data-k="관리자 웹">해당 없음</td></tr>
+        <tr><th scope="row">가입</th><td data-k="사용자 웹과 앱">초대한 친구의 총 회원가입 수</td><td data-k="관리자 웹">회원 목록의 친구추천 수, 회원정보 상세의 가입한 친구 수</td></tr>
+        <tr><th scope="row">결제</th><td data-k="사용자 웹과 앱">10만 원 이상 결제한 친구를 세는 실 구매수</td><td data-k="관리자 웹">같은 기준으로 센 결제한 친구 수, 첫 구매 날짜</td></tr>
+        <tr><th scope="row">포인트</th><td data-k="사용자 웹과 앱">1명당 20,000P 적립 안내와 현재 포인트</td><td data-k="관리자 웹">포인트 지급일시와 보유 포인트</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="decision">
+    <div class="head">
+      <p class="kicker">핵심 판단</p>
+      <h2>어디에 넣고, 무엇이라고 부를지 맞춰 갔습니다</h2>
+      <p class="lede">함께 정해야 할 질문이 두 가지 있었습니다. 용어는 내부 의견이 갈렸고, 협의로 정했습니다.</p>
+    </div>
+    <div class="split">
+      <div class="col">
+        <h3>기존 관리자 메뉴의 어디에 넣을까</h3>
+        <p>새 메뉴를 만들지 않고, 회원정보 관리의 회원정보 상세 안에 넣었습니다. 보유 포인트 바로 다음인 10번째 행입니다.</p>
+      </div>
+      <div class="col">
+        <h3>추천으로 들어온 친구를 무엇이라고 부를까</h3>
+        <p>추천으로 들어온 친구를 부르는 이름을 두고 내부 의견이 나뉘었습니다. 협의를 거쳐 가입과 결제라는 단계가 이름에 그대로 드러나도록 정했습니다.</p>
+      </div>
+    </div>
+    <div class="goal">
+      <h3>화면별 최종 용어</h3>
+      <div class="quotes">
+        <div class="col"><p>사용자 앱: 친구초대현황</p><h3>총 회원가입 수 / 실 구매수</h3></div>
+        <div class="col"><p>관리자 웹: 친구추천 현황</p><h3>가입한 친구 / 결제한 친구</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="solution">
+    <div class="head">
+      <p class="kicker">사용자 웹과 앱: 진입</p>
+      <h2>포인트를 확인하는 자리에 친구 추천을 두었습니다</h2>
+      <p class="lede">PC와 모바일 마이페이지에서 프로필과 포인트 가까이에 같은 배너를 넣었습니다. 주황 테두리가 새로 더한 부분입니다.</p>
+    </div>
+    <div class="stage entry shots wide">
+      <figure>
+        <img src="img/user-pc.png" width="1984" height="1040" alt="PC 마이페이지: 오른쪽 프로필 아래에 친구 추천 배너" loading="lazy">
+        <figcaption>사용자 웹</figcaption>
+      </figure>
+      <figure>
+        <img src="img/user-mobile.png" width="936" height="1944" alt="모바일 마이페이지: 충전 버튼 아래에 친구 추천 배너" loading="lazy">
+        <figcaption>사용자 앱</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>같은 배너, 다른 자리</h3>
+        <p>PC는 프로필 바로 아래, 모바일은 충전과 선물하기 버튼 아래에 놓았습니다.</p>
+      </div>
+      <div class="point">
+        <h3>혜택을 먼저</h3>
+        <p>“1명당 20,000P 적립”을 배너에 적어 누르기 전에 혜택을 알 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">사용자 웹과 앱: 초대 현황</p>
+      <h2>초대 결과와 초대 링크를 한 화면에 모았습니다</h2>
+    </div>
+    <div class="stage invite shots wide">
+      <figure>
+        <img src="img/invite.png" width="1440" height="2640" alt="친구초대현황 화면: 총 회원가입 수, 실 구매수, 초대 코드와 복사 버튼" loading="lazy">
+        <figcaption>친구초대현황</figcaption>
+      </figure>
+      <div class="side-text">
+        <div class="point"><h3>가입과 구매를 나눠서</h3><p>총 회원가입 수와, 10만 원 이상 결제한 친구를 세는 실 구매수를 따로 보여 줍니다. 실 구매수는 빨간색 굵은 글자로 강조했습니다.</p></div>
+        <div class="point"><h3>링크 복사는 버튼 하나로</h3><p>내 초대 코드 아래에 “초대링크 복사하기” 버튼을 크게 두었습니다.</p></div>
+        <div class="point"><h3>혜택은 그림으로</h3><p>화면 맨 위에서 친구를 초대하면 받는 포인트를 크게 알려 줍니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">관리자 웹: 회원 목록</p>
+      <h2>추천이 많은 회원을 목록에서 바로 찾습니다</h2>
+      <p class="lede">기존 학생 회원 관리 표에 친구추천 열과 정렬, 엑셀 다운로드를 더했습니다. 주황 테두리가 새로 더한 부분입니다.</p>
+    </div>
+    <div class="stage full admin shots wide" tabindex="0" role="group" aria-label="관리자 회원 목록">
+      <figure>
+        <img src="img/admin-list.png" width="2400" height="1272" alt="관리자 웹 학생 회원 목록: 친구추천 열, 정렬 메뉴, 엑셀다운로드 버튼에 주황 테두리" loading="lazy">
+        <figcaption>학생 회원 관리</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>친구추천 열</h3>
+        <p>회원마다 추천한 친구의 수를 표 안에서 확인합니다.</p>
+      </div>
+      <div class="point">
+        <h3>정렬</h3>
+        <p>최신순과 친구 추천 많은 순 중에 고릅니다.</p>
+      </div>
+      <div class="point">
+        <h3>엑셀 다운로드</h3>
+        <p>회원 목록을 파일로 내려받는 버튼을 표 위에 두었습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">관리자 웹: 회원정보 상세</p>
+      <h2>가입한 친구 중 누가 결제했는지 이어서 확인합니다</h2>
+      <p class="lede">회원정보 상세의 10번째 행에 친구추천 현황을 넣고, “상세 보기”를 누르면 친구별 내역이 모달로 열리도록 했습니다.</p>
+    </div>
+    <div class="stage pair admin shots wide" tabindex="0" role="group" aria-label="관리자 회원 상세 화면 2개">
+      <figure>
+        <img src="img/admin-detail.png" width="2080" height="1584" alt="관리자 웹 회원 상세: 친구추천 현황 행에 주황 테두리" loading="lazy">
+        <figcaption>회원정보 상세</figcaption>
+      </figure>
+      <figure>
+        <img src="img/admin-modal.png" width="1760" height="707" alt="친구추천 상세 내역: 가입한 날짜, 가입한 친구, 첫 구매 날짜, 포인트 지급일시, 보유 포인트" loading="lazy">
+        <figcaption>친구추천 현황 상세 보기 모달</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>두 숫자의 기준</h3>
+        <p>추천 링크로 가입한 친구와, 가입한 뒤 10만 원 이상 결제한 친구를 구분합니다.</p>
+      </div>
+      <div class="point">
+        <h3>친구별 내역</h3>
+        <p>모달에서 친구마다 가입한 날짜와 첫 구매 날짜를 한 줄로 봅니다.</p>
+      </div>
+      <div class="point">
+        <h3>지급 내역</h3>
+        <p>첫 구매 날짜 옆에 포인트 지급일시를 두어 두 시점을 비교할 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">연결</p>
+      <h2>사용자가 보는 숫자를 운영자도 같은 기준으로 봅니다</h2>
+      <p class="lede">한 회원의 초대 결과를 두 화면에 놓으면 이렇게 이어집니다.</p>
+    </div>
+    <table class="table">
+      <thead><tr><th scope="col">보는 정보</th><th scope="col">사용자 화면</th><th scope="col">관리자 웹</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">가입</th><td data-k="사용자 화면">총 회원가입 수 4명</td><td data-k="관리자 웹">가입한 친구 4</td></tr>
+        <tr><th scope="row">결제</th><td data-k="사용자 화면">실 구매수 3명</td><td data-k="관리자 웹">결제한 친구 3</td></tr>
+        <tr><th scope="row">적립</th><td data-k="사용자 화면">현재 포인트 60,000P</td><td data-k="관리자 웹">보유 포인트 60,000</td></tr>
+      </tbody>
+    </table>
+    <p class="label">화면 속 회원 정보와 숫자는 모두 가상 데이터입니다. 개인정보 보호를 위해 원본 시안을 고치거나 같은 구성으로 다시 그렸고, 용어는 최종 합의한 것으로 맞췄습니다.</p>
+  </section>
+
+  <section id="result">
+    <div class="head">
+      <p class="kicker">결과</p>
+      <h2>서비스에 적용되어 고객 응대에 활용되었습니다</h2>
+      <p class="lede">적용한 뒤 친구추천 현황은 고객 응대에 쓰였고, 이와 관련한 클레임은 따로 없었습니다.</p>
+    </div>
+  </section>
+
+  <footer>
+    <a href="/work/">← 목록으로</a>
+    <a href="/wingkey-match/">다음 윙키 사례: 빠른매칭 안정화 →</a>
+  </footer>
+
+</div>
+</body>
+</html>
