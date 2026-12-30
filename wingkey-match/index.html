@@ -76,21 +76,34 @@
   .row{display:grid;grid-template-columns:56px 1fr;gap:16px;font-size:16px;line-height:1.6}
   .term{color:var(--muted);font-weight:600}
 
+  /* 화면 시안: 본문 폭을 벗어나 브라우저 가로폭 가득 */
+  body{container-type:inline-size}
+  .wide{--gut:max(4cqw,(100cqw - 2200px)/2);margin-inline:calc(50% - 50cqw + var(--gut))}
+  .cover.wide img{aspect-ratio:21/9;object-fit:cover;object-position:top}
+
   /* 이미지: 파일 하나당 figure 하나 */
   .stage{display:grid;gap:24px;background:var(--stage);border-radius:var(--radius);padding:32px;align-items:start}
+  .stage.plain.wide{padding:0;background:none}
   .stage.white{background:var(--surface);border:1px solid var(--line)}
   .stage.two{grid-template-columns:1fr 1fr}
   .stage.three{grid-template-columns:repeat(3,1fr)}
+  .stage.wide{padding:clamp(32px,4cqw,72px)}
   .stage.menu{grid-template-columns:492fr 550fr 338fr}
+  .stage.menu.wide > *,.stage.feedback > *{width:100%}
+  .stage.menu.wide,.stage.feedback,.stage.cta{gap:clamp(24px,3cqw,56px)}
+  .stage.cta{grid-template-columns:minmax(0,340px) minmax(0,340px) minmax(0,1fr);align-items:center;justify-content:center}
+  .banners{display:flex;flex-direction:column;gap:32px;max-width:725px}
+  .stage.tutor figure{max-width:1200px;width:100%;justify-self:center}
   .stage.white figure{max-width:800px;width:100%;justify-self:center}
-  .stage.six{grid-template-columns:repeat(6,1fr);gap:16px;padding:28px 24px}
+  .stage.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,1.3cqw,26px);padding:0;background:none;border-radius:0}
   .stage.phones{grid-template-columns:300px 300px;justify-content:center;gap:64px}
   figure{display:flex;flex-direction:column;gap:12px}
   img{display:block;width:100%;height:auto;border-radius:8px}
   .cover img{border-radius:var(--radius)}
   figcaption{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;font-weight:500}
   figcaption.tobe{color:var(--accent);font-weight:700}
-  .six img{background:#fff;object-fit:contain;object-position:left top}
+  .six img{aspect-ratio:360/739;background:#fff;object-fit:contain;border:1px solid var(--line);border-radius:clamp(18px,2.2cqw,40px)}
+  .six figcaption{font-size:16px;color:var(--fg)}
 
   footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:28px;font-size:15px;color:var(--sub)}
 
@@ -108,9 +121,16 @@
     .stage.phones{grid-template-columns:1fr 1fr;gap:16px}
     .stage.three{grid-template-columns:1fr;justify-items:center}
     .stage.three figure{width:100%;max-width:340px}
-    .stage.six{grid-template-columns:repeat(6,200px);overflow-x:auto;padding:20px 16px}
+    .wide{--gut:24px}
+    .cover.wide img{aspect-ratio:16/9}
+    .stage.wide{padding:20px 16px}
+    .stage.menu.wide{grid-template-columns:1fr}
+    .stage.cta{grid-template-columns:1fr 1fr;gap:16px}
+    .banners{grid-column:1/-1;gap:16px}
+    .stage.six{--gut:0px;grid-template-columns:repeat(6,min(62cqw,300px));gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.six figure{scroll-snap-align:start}
+    .stage.six img{border-radius:28px}
   }
-  @media (max-width:480px){.stage.two:not(.phones):has([src*="banner"]){grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::after{transition:none}}
 </style>
 </head>
@@ -123,7 +143,7 @@
       <a href="/about/">about</a>
       <a href="/work/" class="active">work</a>
     </nav>
-    <div class="cover">
+    <div class="cover wide">
       <img src="img/cover.jpg" width="1920" height="1080" alt="윙키 앱과 웹의 튜터 목록 화면. 빠른 매칭 버튼이 상단에 강조되어 있다">
     </div>
     <div class="head">
@@ -346,7 +366,7 @@
       <p class="kicker">와이어프레임</p>
       <h2>빠른매칭 진입부터 결제까지 다섯 화면으로 정리했습니다</h2>
     </div>
-    <div class="stage one">
+    <div class="stage one plain wide">
       <figure>
         <img src="img/wireframe.png" width="1600" height="679" alt="빠른매칭 와이어프레임 다섯 화면: 튜터 목록, 과목 선택, 수업 정보, 결제 정보, 결제 수단" loading="lazy">
       </figure>
@@ -362,7 +382,7 @@
       <p class="big">420px → 159px</p>
       <p class="label">튜터 카드 한 장의 높이</p>
     </div>
-    <div class="stage one">
+    <div class="stage one tutor wide">
       <figure>
         <img src="img/tutor-compare.png" width="1200" height="778" alt="튜터 목록 비교: 카드 높이가 420px인 기존 화면과 159px인 개선 화면" loading="lazy">
         <figcaption>왼쪽 AS-IS, 오른쪽 TO-BE. 카드 높이를 줄이고 드롭다운을 탭으로 바꿨습니다.</figcaption>
@@ -422,7 +442,7 @@
       <h2>헷갈리는 버튼은 스타일로 구분했습니다</h2>
       <p class="lede">튜터 정보와 언어 선택이 나란히 놓인 기존 메뉴에서는 상단 버튼 주변에 클릭이 몰렸습니다.</p>
     </div>
-    <div class="stage three menu">
+    <div class="stage three menu wide">
       <figure>
         <img src="img/menu-asis.png" width="492" height="526" alt="기존 메뉴: 튜터정보 버튼과 한국어 선택이 나란히 놓임" loading="lazy">
         <figcaption>AS-IS</figcaption>
@@ -444,7 +464,7 @@
       <h2>필요한 조건만 차례로 고르면 신청이 끝납니다</h2>
       <p class="lede">진행 단계를 상단에 표시하고, 한 화면에서 한 가지 주제만 결정하도록 나눴습니다.</p>
     </div>
-    <div class="stage six">
+    <div class="stage six wide" tabindex="0" role="group" aria-label="신청 플로우 화면 6개">
       <figure>
         <img src="img/flow-1.png" width="360" height="739" alt="신청 플로우 1단계 빠른매칭 선택 화면" loading="lazy">
         <figcaption>1. 빠른매칭 선택</figcaption>
@@ -478,7 +498,7 @@
       <h2>조건을 고르는 순간 필요한 안내를 보여 줍니다</h2>
       <p class="lede">총 수업 횟수에 따라 주당 횟수와 수강권 소멸 기간이 달라지는데, 기존에는 이 정책을 신청 화면에서 알 수 없었습니다.</p>
     </div>
-    <div class="stage three">
+    <div class="stage three feedback wide">
       <figure>
         <img src="img/feedback-day.png" width="508" height="481" alt="수업 요일을 덜 고르면 주 3회 이상 선택하라는 안내가 나타나는 화면" loading="lazy">
       </figure>
@@ -510,7 +530,7 @@
       <p class="kicker">CTA와 배너</p>
       <h2>무료체험 버튼에 ‘빠른매칭’&#8288;을 드러냈습니다</h2>
     </div>
-    <div class="stage two phones">
+    <div class="stage cta wide">
       <figure>
         <img src="img/cta-asis.png" width="312" height="622" alt="기존 메인 화면: 체험신청 버튼" loading="lazy">
         <figcaption>AS-IS</figcaption>
@@ -519,16 +539,16 @@
         <img src="img/cta-tobe.png" width="312" height="622" alt="개선한 메인 화면: 빠른매칭 무료체험 버튼" loading="lazy">
         <figcaption class="tobe">TO-BE</figcaption>
       </figure>
-    </div>
-    <div class="stage two">
-      <figure>
-        <img src="img/banner-top.png" width="478" height="111" alt="친구추천 1건당 20,000P 적립 상단 배너" loading="lazy">
-        <figcaption>상단 이벤트 배너 (360)</figcaption>
-      </figure>
-      <figure>
-        <img src="img/banner-group.png" width="725" height="200" alt="비즈니스 중국어 그룹 수업 배너" loading="lazy">
-        <figcaption>그룹수업 배너 (768)</figcaption>
-      </figure>
+      <div class="banners">
+        <figure>
+          <img src="img/banner-top.png" width="478" height="111" alt="친구추천 1건당 20,000P 적립 상단 배너" loading="lazy">
+          <figcaption>상단 이벤트 배너 (360)</figcaption>
+        </figure>
+        <figure>
+          <img src="img/banner-group.png" width="725" height="200" alt="비즈니스 중국어 그룹 수업 배너" loading="lazy">
+          <figcaption>그룹수업 배너 (768)</figcaption>
+        </figure>
+      </div>
     </div>
     <div class="points">
       <div class="point">
