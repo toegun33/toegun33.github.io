@@ -88,12 +88,11 @@
   .stage.two{grid-template-columns:1fr 1fr}
   .stage.three{grid-template-columns:repeat(3,1fr)}
   .stage.wide{padding:clamp(32px,4cqw,72px)}
-  .stage.menu{grid-template-columns:492fr 550fr 338fr}
+  .stage.menu{grid-template-columns:763fr 739fr 1236fr}
   .stage.menu.wide > *,.stage.feedback > *{width:100%}
   .stage.menu.wide,.stage.feedback,.stage.cta{gap:clamp(24px,3cqw,56px)}
-  .stage.cta{grid-template-columns:minmax(0,340px) minmax(0,340px) minmax(0,1fr);align-items:center;justify-content:center}
-  .banners{display:flex;flex-direction:column;gap:32px;max-width:725px}
-  .stage.tutor figure{max-width:1200px;width:100%;justify-self:center}
+  .stage.cta{grid-template-columns:repeat(4,minmax(0,420px));justify-content:space-between}
+  .stage.tutor{grid-template-columns:minmax(0,560px) minmax(0,476px);justify-content:center;gap:clamp(16px,6cqw,120px)}
   .stage.white figure{max-width:800px;width:100%;justify-self:center}
   .stage.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,1.3cqw,26px);padding:0;background:none;border-radius:0}
   .stage.phones{grid-template-columns:300px 300px;justify-content:center;gap:64px}
@@ -125,8 +124,8 @@
     .cover.wide img{aspect-ratio:16/9}
     .stage.wide{padding:20px 16px}
     .stage.menu.wide{grid-template-columns:1fr}
+    .stage.tutor{grid-template-columns:932fr 792fr}
     .stage.cta{grid-template-columns:1fr 1fr;gap:16px}
-    .banners{grid-column:1/-1;gap:16px}
     .stage.six{--gut:0px;grid-template-columns:repeat(6,min(62cqw,300px));gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
     .stage.six figure{scroll-snap-align:start}
     .stage.six img{border-radius:28px}
@@ -382,10 +381,14 @@
       <p class="big">420px → 159px</p>
       <p class="label">튜터 카드 한 장의 높이</p>
     </div>
-    <div class="stage one tutor wide">
+    <div class="stage tutor wide">
       <figure>
-        <img src="img/tutor-compare.png" width="1200" height="778" alt="튜터 목록 비교: 카드 높이가 420px인 기존 화면과 159px인 개선 화면" loading="lazy">
-        <figcaption>왼쪽 AS-IS, 오른쪽 TO-BE. 카드 높이를 줄이고 드롭다운을 탭으로 바꿨습니다.</figcaption>
+        <img src="img/tutor-asis.png" width="932" height="1442" alt="기존 튜터 목록: 드롭다운 필터와 큰 튜터 카드" loading="lazy">
+        <figcaption>AS-IS</figcaption>
+      </figure>
+      <figure>
+        <img src="img/tutor-tobe.png" width="792" height="1436" alt="개선한 튜터 목록: 개인수업과 그룹수업 탭, 작은 튜터 카드" loading="lazy">
+        <figcaption class="tobe">TO-BE</figcaption>
       </figure>
     </div>
     <div class="points">
@@ -412,11 +415,11 @@
     </div>
     <div class="stage two phones">
       <figure>
-        <img src="img/grade-asis.png" width="385" height="414" alt="기존 등급 표시: 색이 다른 글자로만 구분한 일반튜터, 전문튜터, 특별튜터" loading="lazy">
+        <img src="img/grade-asis.png" width="560" height="560" alt="기존 등급 표시: 색이 다른 글자로만 구분한 일반튜터, 전문튜터, 특별튜터" loading="lazy">
         <figcaption>AS-IS</figcaption>
       </figure>
       <figure>
-        <img src="img/grade-tobe.png" width="390" height="414" alt="개선한 등급 표시: 별 개수가 다른 왕관 아이콘과 등급 이름" loading="lazy">
+        <img src="img/grade-tobe.png" width="560" height="560" alt="개선한 등급 표시: 별 개수가 다른 왕관 아이콘과 등급 이름" loading="lazy">
         <figcaption class="tobe">TO-BE</figcaption>
       </figure>
     </div>
@@ -444,15 +447,15 @@
     </div>
     <div class="stage three menu wide">
       <figure>
-        <img src="img/menu-asis.png" width="492" height="526" alt="기존 메뉴: 튜터정보 버튼과 한국어 선택이 나란히 놓임" loading="lazy">
+        <img src="img/menu-asis.png" width="789" height="1034" alt="기존 메뉴: 튜터정보 버튼과 한국어 선택이 나란히 놓임" loading="lazy">
         <figcaption>AS-IS</figcaption>
       </figure>
       <figure>
-        <img src="img/menu-heatmap.png" width="550" height="528" alt="기존 메뉴 클릭 히트맵: 상단 버튼 주변에 클릭 집중" loading="lazy">
+        <img src="img/menu-heatmap.png" width="647" height="876" alt="기존 메뉴 클릭 히트맵: 상단 버튼 주변에 클릭 집중" loading="lazy">
         <figcaption>AS-IS 클릭 히트맵</figcaption>
       </figure>
       <figure>
-        <img src="img/menu-tobe.png" width="338" height="528" alt="개선한 메뉴: 언어 선택은 상단으로, 튜터 등록은 별도 버튼으로 분리" loading="lazy">
+        <img src="img/menu-tobe.png" width="1300" height="1052" alt="개선한 메뉴: 언어 선택은 상단으로, 튜터 등록은 별도 버튼으로 분리" loading="lazy">
         <figcaption class="tobe">TO-BE</figcaption>
       </figure>
     </div>
@@ -466,7 +469,7 @@
     </div>
     <div class="stage six wide" tabindex="0" role="group" aria-label="신청 플로우 화면 6개">
       <figure>
-        <img src="img/flow-1.png" width="360" height="739" alt="신청 플로우 1단계 빠른매칭 선택 화면" loading="lazy">
+        <img src="img/flow-1.png" width="764" height="1568" alt="신청 플로우 1단계 빠른매칭 선택 화면" loading="lazy">
         <figcaption>1. 빠른매칭 선택</figcaption>
       </figure>
       <figure>
@@ -474,7 +477,7 @@
         <figcaption>2. 과목 선택</figcaption>
       </figure>
       <figure>
-        <img src="img/flow-3.png" width="360" height="739" alt="신청 플로우 3단계 튜터 조건 화면" loading="lazy">
+        <img src="img/flow-3.png" width="798" height="1639" alt="신청 플로우 3단계 튜터 조건 화면" loading="lazy">
         <figcaption>3. 튜터 조건</figcaption>
       </figure>
       <figure>
@@ -482,11 +485,11 @@
         <figcaption>4. 수업 일정</figcaption>
       </figure>
       <figure>
-        <img src="img/flow-5.png" width="360" height="739" alt="신청 플로우 5단계 결제 정보 화면" loading="lazy">
+        <img src="img/flow-5.png" width="600" height="1248" alt="신청 플로우 5단계 결제 정보 화면" loading="lazy">
         <figcaption>5. 결제 정보</figcaption>
       </figure>
       <figure>
-        <img src="img/flow-6.png" width="242" height="366" alt="신청 플로우 6단계 신청 완료 화면" loading="lazy">
+        <img src="img/flow-6.png" width="806" height="1200" alt="신청 플로우 6단계 신청 완료 화면" loading="lazy">
         <figcaption>6. 신청 완료</figcaption>
       </figure>
     </div>
@@ -500,13 +503,13 @@
     </div>
     <div class="stage three feedback wide">
       <figure>
-        <img src="img/feedback-day.png" width="508" height="481" alt="수업 요일을 덜 고르면 주 3회 이상 선택하라는 안내가 나타나는 화면" loading="lazy">
+        <img src="img/feedback-day.png" width="619" height="500" alt="수업 요일을 덜 고르면 주 3회 이상 선택하라는 안내가 나타나는 화면" loading="lazy">
       </figure>
       <figure>
-        <img src="img/feedback-period.png" width="394" height="481" alt="수업 시작 날짜를 고르면 수업 기간과 소멸 안내가 나타나는 화면" loading="lazy">
+        <img src="img/feedback-period.png" width="619" height="756" alt="수업 시작 날짜를 고르면 수업 기간과 소멸 안내가 나타나는 화면" loading="lazy">
       </figure>
       <figure>
-        <img src="img/feedback-discount.png" width="428" height="481" alt="수업 횟수 목록에 횟수별 할인율이 함께 표시된 화면" loading="lazy">
+        <img src="img/feedback-discount.png" width="619" height="696" alt="수업 횟수 목록에 횟수별 할인율이 함께 표시된 화면" loading="lazy">
       </figure>
     </div>
     <div class="points">
@@ -532,23 +535,21 @@
     </div>
     <div class="stage cta wide">
       <figure>
-        <img src="img/cta-asis.png" width="312" height="622" alt="기존 메인 화면: 체험신청 버튼" loading="lazy">
-        <figcaption>AS-IS</figcaption>
+        <img src="img/cta-asis.png" width="519" height="1013" alt="기존 메인 화면: 체험신청 버튼" loading="lazy">
+        <figcaption>메인 AS-IS</figcaption>
       </figure>
       <figure>
-        <img src="img/cta-tobe.png" width="312" height="622" alt="개선한 메인 화면: 빠른매칭 무료체험 버튼" loading="lazy">
-        <figcaption class="tobe">TO-BE</figcaption>
+        <img src="img/cta-tobe.png" width="519" height="1013" alt="개선한 메인 화면: 빠른매칭 무료체험 버튼" loading="lazy">
+        <figcaption class="tobe">메인 TO-BE</figcaption>
       </figure>
-      <div class="banners">
-        <figure>
-          <img src="img/banner-top.png" width="478" height="111" alt="친구추천 1건당 20,000P 적립 상단 배너" loading="lazy">
-          <figcaption>상단 이벤트 배너 (360)</figcaption>
-        </figure>
-        <figure>
-          <img src="img/banner-group.png" width="725" height="200" alt="비즈니스 중국어 그룹 수업 배너" loading="lazy">
-          <figcaption>그룹수업 배너 (768)</figcaption>
-        </figure>
-      </div>
+      <figure>
+        <img src="img/guide-group.png" width="443" height="868" alt="이용가이드 화면: 윙키 중국어 그룹 수업 배너" loading="lazy">
+        <figcaption>이용가이드 그룹수업 배너</figcaption>
+      </figure>
+      <figure>
+        <img src="img/guide-business.png" width="443" height="888" alt="이용가이드 화면: 비즈니스 중국어회화 배너" loading="lazy">
+        <figcaption>이용가이드 비즈니스 중국어 배너</figcaption>
+      </figure>
     </div>
     <div class="points">
       <div class="point">
