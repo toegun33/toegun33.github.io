@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ko-KR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>윙키 디자인 스타일 개편 | heizenbug</title>
+<meta name="description" content="무거운 로고와 가벼운 화면의 대비로 개성을 만든 윙키 디자인 스타일 개편 케이스 스터디.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(-.5 -.5)' fill='%23C6613F' d='M2 1.5 14.2 6.6a.7.7 0 0 1-.06 1.32L9.2 9.4a.7.7 0 0 0-.46.46l-1.5 4.9a.7.7 0 0 1-1.32.05z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+<style>
+  :root{--bg:#FAFAF8;--fg:#1A1A1A;--sub:#4A4A4A;--muted:#6F6C67;--line:#E8E6E1;--surface:#FFFFFF;
+    --stage:#F0F0F0;--accent:#B4532F;--accent-soft:#F7E8E1;--radius:14px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Noto Sans KR',sans-serif;
+    font-size:17px;line-height:1.7;letter-spacing:-0.01em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:4px}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  /* 레이아웃: 간격은 모두 gap 으로만 준다 */
+  .page{max-width:1088px;margin:0 auto;padding:28px 24px 96px;display:flex;flex-direction:column;gap:112px}
+  .top{display:flex;flex-direction:column;gap:40px}
+  nav{display:flex;gap:28px;font-size:14px;color:var(--muted)}
+  nav .active{color:var(--fg);font-weight:600}
+  section{display:flex;flex-direction:column;gap:36px}
+
+  /* 텍스트 */
+  .head{display:flex;flex-direction:column;gap:12px;max-width:760px}
+  .kicker{font-size:15px;font-weight:600;color:var(--accent)}
+  h1{font-size:44px;line-height:1.25;letter-spacing:-0.025em;font-weight:700;text-wrap:balance}
+  h2{font-size:32px;line-height:1.35;letter-spacing:-0.02em;font-weight:700;text-wrap:balance}
+  h3{font-size:18px;line-height:1.5;font-weight:600}
+  .lede{font-size:18px;color:var(--sub)}
+  .meta{display:flex;flex-wrap:wrap;gap:16px 48px}
+  .meta .item{display:flex;flex-direction:column;gap:2px}
+  .meta .k{font-size:14px;color:var(--muted)}
+  .meta .v{font-size:16px;font-weight:500}
+
+  /* 수치 */
+  .lead-stat{display:flex;flex-direction:column;gap:8px;max-width:760px}
+  .big{font-size:60px;line-height:1.15;font-weight:700;letter-spacing:-0.03em;color:var(--accent)}
+  .label{color:var(--sub);font-size:16px;line-height:1.55}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .stat{display:flex;flex-direction:column;gap:6px}
+  .num{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-0.02em}
+
+  /* 설명 3단 */
+  .points{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .point{display:flex;flex-direction:column;gap:6px}
+  .point p,.col p{color:var(--sub);font-size:16px;line-height:1.6}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:32px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .col{display:flex;flex-direction:column;gap:8px}
+  .goal{display:flex;flex-direction:column;gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:32px}
+  .goal > h3{font-size:22px}
+  .goal > p{color:var(--sub);font-size:16px}
+
+  /* 인터뷰 */
+  .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .voice{display:flex;flex-direction:column;gap:12px}
+  .quote{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;font-size:16px;line-height:1.55}
+
+  /* 문제 목록: 집중한 문제만 펼치고 나머지는 접는다 */
+  .problems{display:flex;flex-direction:column;gap:12px}
+  .problem{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px}
+  .problem:not([open]):not(.focus){gap:0}
+  .problem.focus{background:var(--accent-soft);border-color:#EED6CB;padding:28px 24px}
+  .problem.focus h3{font-size:22px}
+  .problem:not([open]):not(.focus) .row{display:none}
+  summary{font-size:18px;font-weight:600;line-height:1.5;cursor:pointer;list-style:none;display:block;position:relative;padding-right:32px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";position:absolute;right:6px;top:8px;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+  details[open] > summary::after{transform:translateY(4px) rotate(225deg)}
+  .problem::details-content{display:flex;flex-direction:column;gap:14px}
+  .row{display:grid;grid-template-columns:56px 1fr;gap:16px;font-size:16px;line-height:1.6}
+  .term{color:var(--muted);font-weight:600}
+
+  /* 화면 시안: 본문 폭을 벗어나 브라우저 가로폭 가득 */
+  body{container-type:inline-size}
+  .wide{--gut:max(4cqw,(100cqw - 2200px)/2);margin-inline:calc(50% - 50cqw + var(--gut))}
+  .cover.wide img{aspect-ratio:21/9;object-fit:cover;object-position:top}
+
+  /* 이미지: 파일 하나당 figure 하나 */
+  .stage{display:grid;gap:24px;background:var(--stage);border-radius:var(--radius);padding:32px;align-items:start}
+  .stage.white{background:var(--surface);border:1px solid var(--line)}
+  .stage.two{grid-template-columns:1fr 1fr}
+  .stage.three{grid-template-columns:repeat(3,1fr)}
+  /* 가로폭 전체 영역은 배경 박스 없이, 흰 화면이 묻히지 않게 윤곽만 준다 */
+  .stage.wide{padding:0;background:none;border-radius:0}
+  .stage.tutor img,.stage.menu img,.stage.feedback img,.stage.cta img{filter:drop-shadow(0 0 .6px rgba(0,0,0,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.07))}
+  .stage.menu{grid-template-columns:763fr 739fr 1236fr}
+  .stage.menu.wide > *,.stage.feedback > *{width:100%}
+  .stage.menu.wide,.stage.feedback,.stage.cta{gap:clamp(24px,3cqw,56px)}
+  .stage.cta{grid-template-columns:repeat(4,minmax(0,420px));justify-content:space-between}
+  .stage.tutor{grid-template-columns:minmax(0,560px) minmax(0,476px);justify-content:center;gap:clamp(16px,6cqw,120px)}
+  .stage.white figure{max-width:800px;width:100%;justify-self:center}
+  .stage.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,1.3cqw,26px);padding:0;background:none;border-radius:0}
+  .stage.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.6cqw,32px)}
+  .stage.phones{grid-template-columns:300px 300px;justify-content:center;gap:64px}
+  figure{display:flex;flex-direction:column;gap:12px}
+  img{display:block;width:100%;height:auto;border-radius:8px}
+  .cover img{border-radius:var(--radius)}
+  figcaption{font-size:14px;line-height:1.5;color:var(--muted);text-align:center;font-weight:500}
+  figcaption.tobe{color:var(--accent);font-weight:700}
+  .six img{aspect-ratio:360/739;background:#fff;object-fit:contain;border:1px solid var(--line);border-radius:clamp(18px,2.2cqw,40px)}
+  .five img{border:1px solid #D9D6D0;border-radius:clamp(12px,1.2cqw,22px)}
+  .six figcaption,.five figcaption{font-size:16px;color:var(--fg)}
+
+  footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:28px;font-size:15px;color:var(--sub)}
+
+  @media (max-width:820px){
+    .page{gap:80px;padding-bottom:64px}
+    h1{font-size:32px}
+    h2{font-size:25px}
+    .big{font-size:42px}
+    .points,.voices,.split{grid-template-columns:1fr;gap:20px}
+    .stats{grid-template-columns:1fr 1fr;gap:24px 20px}
+    .stats .stat:first-child{grid-column:1/-1}
+    .num{font-size:25px}
+    .goal,.split{padding:22px}
+    .stage{padding:20px 16px;gap:16px}
+    .stage.phones{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.three{grid-template-columns:1fr;justify-items:center}
+    .stage.three figure{width:100%;max-width:340px}
+    .wide{--gut:24px}
+    .cover.wide img{aspect-ratio:16/9}
+    .stage.menu.wide{grid-template-columns:1fr}
+    .stage.tutor{grid-template-columns:932fr 792fr}
+    .stage.cta{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.six{grid-template-columns:repeat(6,min(62cqw,300px))}
+    .stage.five{grid-template-columns:repeat(5,min(62cqw,300px))}
+    .stage.six,.stage.five{--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.six figure,.stage.five figure{scroll-snap-align:start}
+    .stage.six img{border-radius:28px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::after{transition:none}}
+
+  /* 디자인 스타일 개편 페이지 전용 */
+  .stage.shots{padding:0;background:none;border-radius:0;gap:clamp(20px,2.6cqw,48px)}
+  .stage.shots img{border:1px solid #D9D6D0;border-radius:clamp(8px,.9cqw,16px)}
+  .stage.pair{grid-template-columns:1fr 1fr}
+  .stage.duo{grid-template-columns:repeat(2,minmax(0,360px));justify-content:center;gap:clamp(20px,5cqw,88px)}
+  .stage.before{grid-template-columns:minmax(0,1700fr) minmax(0,934fr)}
+  .stage.widths{grid-template-columns:minmax(0,1700fr) minmax(0,1131fr) minmax(0,666fr)}
+  .stage.guide{grid-template-columns:minmax(0,1700fr) minmax(0,593fr) minmax(0,1050fr)}
+  .stage.result{grid-template-columns:minmax(0,623fr) minmax(0,1776fr) minmax(0,1700fr)}
+  .stage.trio{grid-template-columns:repeat(3,minmax(0,340px));justify-content:center;gap:clamp(20px,4cqw,72px)}
+  .stage.icons{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .refs{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 48px;border-top:1px solid var(--line)}
+  .refs li{display:flex;flex-direction:column;gap:4px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .refs a{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+  .refs p{font-size:16px;line-height:1.6;color:var(--sub)}
+  .refs .tag{font-size:14px;color:var(--muted)}
+  .table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.6}
+  .table th,.table td{text-align:left;vertical-align:top;padding:18px 20px 18px 0;border-bottom:1px solid var(--line)}
+  .table thead th{font-size:14px;font-weight:500;color:var(--muted);padding-block:10px}
+  .table tbody th{font-weight:600;width:18%}
+  .table td{color:var(--sub);width:41%}
+  .table td:last-child{color:var(--fg)}
+  .chips{display:flex;flex-wrap:wrap;gap:16px 24px;list-style:none}
+  .chips li{display:flex;align-items:center;gap:10px;font-size:16px}
+  .chips i{width:32px;height:32px;border-radius:8px;border:1px solid rgba(0,0,0,.1)}
+  @media (max-width:820px){
+    .stage.pair,.stage.before,.stage.result,.stage.icons{grid-template-columns:1fr;gap:28px}
+    .stage.duo{grid-template-columns:1fr 1fr;gap:16px}
+    .stage.before figure:nth-child(2),.stage.result figure:first-child{width:100%;max-width:300px;justify-self:center}
+    .stage.widths,.stage.guide,.stage.trio{--gut:0px;gap:14px;padding:0 24px 12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px}
+    .stage.widths{grid-template-columns:min(86cqw,400px) min(62cqw,300px) min(52cqw,240px)}
+    .stage.guide{grid-template-columns:min(86cqw,400px) min(52cqw,240px) min(70cqw,320px)}
+    .stage.trio{grid-template-columns:repeat(3,min(56cqw,260px));justify-content:start}
+    .stage.widths figure,.stage.guide figure,.stage.trio figure{scroll-snap-align:start}
+    .quotes,.refs{grid-template-columns:1fr}
+    .table,.table tbody,.table tr,.table th,.table td{display:block;width:100%!important}
+    .table thead{display:none}
+    .table tr{padding:18px 0;border-bottom:1px solid var(--line)}
+    .table tbody th,.table td{border:0;padding:0}
+    .table td{padding-top:6px}
+    .table td::before{content:attr(data-k);display:block;font-size:14px;color:var(--muted)}
+  }
+  /* 윙키 사례 공통 메뉴 */
+  .navs{display:flex;flex-direction:column;gap:32px}
+  .cases{display:flex;flex-direction:column;gap:14px;color:var(--fg)}
+  .cases .name{font-size:18px;font-weight:700}
+  .cases .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+  .cases a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:14px 22px;border:1.5px solid #B9B5AD;border-radius:var(--radius);background:var(--surface);font-size:19px;line-height:1.4;font-weight:600}
+  .cases a::after{content:"→";color:var(--accent)}
+  .cases a:hover{border-color:var(--accent);background:var(--accent-soft);text-decoration:none}
+  .cases a[aria-current]{background:var(--fg);border-color:var(--fg);color:#fff}
+  .cases a[aria-current]::after{content:"보는 중";font-size:14px;font-weight:500;color:#fff;white-space:nowrap}
+  .others{gap:28px}
+  .others .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+  .others a{display:flex;flex-direction:column;border:1.5px solid #B9B5AD;border-radius:20px;overflow:hidden;background:var(--surface)}
+  .others a:hover{border-color:var(--accent);text-decoration:none}
+  .others img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+  .others .txt{display:flex;flex-direction:column;gap:8px;padding:24px 26px 28px}
+  .others h3{font-size:24px;line-height:1.35;font-weight:700}
+  .others p{font-size:16px;line-height:1.6;color:var(--sub)}
+  .others .go{font-size:16px;font-weight:600;color:var(--accent);padding-top:6px}
+  @media (max-width:820px){
+    .cases .tabs{grid-auto-flow:row;gap:8px}
+    .cases a{min-height:56px;padding:10px 18px;font-size:17px}
+    .others .list{grid-template-columns:1fr}
+  }
+  /* 윙키 사례 공통 메뉴 끝 */
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div class="navs">
+    <nav aria-label="주요 메뉴">
+      <a href="/">home</a>
+      <a href="/about/">about</a>
+      <a href="/work/" class="active">work</a>
+    </nav>
+    <nav class="cases" aria-label="윙키 사례">
+      <p class="name">윙키 사례 4개</p>
+      <div class="tabs">
+        <a href="/wingkey-match/">빠른매칭 안정화</a>
+        <a href="/wingkey-class/">내 수업 개편</a>
+        <a href="/wingkey-referral/">친구추천 현황</a>
+        <a href="/wingkey-style/" aria-current="page">디자인 스타일 개편</a>
+      </div>
+    </nav>
+    </div>
+    <div class="cover wide">
+      <img src="img/cover.jpg" width="1920" height="1080" alt="새 스타일을 적용한 윙키 메인 PC 화면과 온보딩 모바일 화면">
+    </div>
+    <div class="head">
+      <h1>둔탁한 로고 곁에 가벼운 화면을 두어 개성을&nbsp;만든&nbsp;개편</h1>
+      <p class="lede">“개성이 없다”는 내부 피드백에서 출발해 윙키의 온보딩, 메인, 이용안내 화면의 디자인 스타일을 바꾼 프로젝트입니다. 디자인은 채택되었고, 개발은 추후 진행할 예정입니다.</p>
+    </div>
+    <div class="meta">
+      <div class="item">
+        <p class="k">서비스</p>
+        <p class="v">윙키 올인원 외국어 학습 회화 앱</p>
+      </div>
+      <div class="item">
+        <p class="k">회사</p>
+        <p class="v">(주)글로벌폰유학</p>
+      </div>
+      <div class="item">
+        <p class="k">역할</p>
+        <p class="v">UX/UI 설계</p>
+      </div>
+      <div class="item">
+        <p class="k">적용 화면</p>
+        <p class="v">온보딩, 메인, 이용안내</p>
+      </div>
+      <div class="item">
+        <p class="k">진행 상태</p>
+        <p class="v">디자인 채택, 추후 개발 예정</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="problem">
+    <div class="head">
+      <p class="kicker">배경</p>
+      <h2>기존 화면은 개성이 없다는 의견을 받았습니다</h2>
+      <p class="lede">내부에서 두 가지 피드백이 나왔습니다.</p>
+    </div>
+    <div class="quotes">
+      <p class="quote">“개성이 없다.”</p>
+      <p class="quote">“최신 트렌드를 반영하고 싶다.”</p>
+    </div>
+    <div class="stage before shots wide">
+      <figure>
+        <img src="img/main-asis.png" width="1700" height="1717" alt="기존 메인 화면: 크림색 배경에 음영이 있는 일러스트와 굵은 제목" loading="lazy">
+        <figcaption>기존 메인</figcaption>
+      </figure>
+      <figure>
+        <img src="img/onb-mo-asis.png" width="900" height="1655" alt="기존 온보딩 화면: 헤드셋을 쓴 상담원 일러스트" loading="lazy">
+        <figcaption>기존 온보딩</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>음영이 있는 일러스트</h3>
+        <p>인물에 배경 소품과 명암까지 더해져 그림이 화면에서 큰 무게를 차지했습니다.</p>
+      </div>
+      <div class="point">
+        <h3>굵은 글자와 굵은 로고</h3>
+        <p>로고가 둔탁한데 제목도 굵어서 무엇이 강조점인지 흐려졌습니다.</p>
+      </div>
+      <div class="point">
+        <h3>익숙한 구성</h3>
+        <p>크림색 배경과 주황 버튼만으로는 다른 서비스와 구분되는 특징이 부족했습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">판단</p>
+      <h2>로고를 바꾸는 대신, 로고와 반대되는 스타일을 두기로 했습니다</h2>
+      <p class="lede">로고가 둔탁하기 때문에 화면까지 무겁게 맞추지 않고, 둔탁하지 않은 스타일로 일부러 균형을 깨는 시도를 해 볼 만하다고 판단했습니다. 윙키의 주 사용자가 20대 여성이라는 점도 고려했습니다.</p>
+    </div>
+    <div class="stage duo shots wide">
+      <figure>
+        <img src="img/weight.png" width="1000" height="1000" alt="굵은 윙키 로고 아래 얇은 글자로 쓴 Speaking Personal Training" loading="lazy">
+        <figcaption>둔탁한 로고와 얇은 글자</figcaption>
+      </figure>
+      <figure>
+        <img src="img/people.png" width="1000" height="1000" alt="가는 외곽선으로 그린 아홉 명의 인물 일러스트" loading="lazy">
+        <figcaption>가는 선으로 그린 인물</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">시도</p>
+      <h2>굵은 테두리와 입체 글자도 실험했습니다</h2>
+      <p class="lede">트렌드를 가장 강하게 드러낸 스트로크 콘셉트입니다. 최종 스타일은 아니며, 방향을 찾는 과정에서 만든 시안입니다.</p>
+    </div>
+    <div class="stage one shots">
+      <figure>
+        <img src="img/concept.png" width="1600" height="1122" alt="주황 배경 위 흰 카드에 SPT 입체 글자와 선으로 그린 인물을 넣은 콘셉트 시안" loading="lazy">
+        <figcaption>스트로크 콘셉트 시안 (시도)</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>시도한 표현</h3>
+        <p>검은 테두리를 두른 카드, 어긋난 그림자, 파란 입체 글자를 썼습니다.</p>
+      </div>
+      <div class="point">
+        <h3>메인과 같은 점</h3>
+        <p>“Speaking Personal Training”이라는 문구를 메인 첫 화면의 제목에도 썼습니다.</p>
+      </div>
+      <div class="point">
+        <h3>메인과 다른 점</h3>
+        <p>메인에서는 테두리와 입체감 없이 얇은 글자와 색 블록만 썼습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">원칙</p>
+      <h2>무게를 덜고, 색은 필요한 곳에만 썼습니다</h2>
+    </div>
+    <table class="table">
+      <thead><tr><th scope="col">요소</th><th scope="col">기존</th><th scope="col">개편</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">일러스트</th><td data-k="기존">명암과 소품이 있는 인물</td><td data-k="개편">가는 선과 단색 면으로 그린 인물, 흑백 선 그림</td></tr>
+        <tr><th scope="row">메인 제목</th><td data-k="기존">굵은 고딕</td><td data-k="개편">아주 얇은 글자에 첫 글자만 색 블록</td></tr>
+        <tr><th scope="row">메인 배경</th><td data-k="기존">크림색 바탕</td><td data-k="개편">흰 바탕에 여백, 주황은 한 면에 크게</td></tr>
+        <tr><th scope="row">강조색</th><td data-k="기존">주황</td><td data-k="개편">주황에 파랑과 보라를 더함. 온보딩 인물에는 노랑, 분홍, 파랑</td></tr>
+      </tbody>
+    </table>
+    <ul class="chips" aria-label="개편 화면에 쓴 색">
+      <li><i style="background:#FBF6EF"></i>크림</li>
+      <li><i style="background:#F08111"></i>주황</li>
+      <li><i style="background:#617CE3"></i>파랑</li>
+      <li><i style="background:#6A4BD8"></i>보라</li>
+      <li><i style="background:#2A3066"></i>네이비</li>
+      <li><i style="background:#FF4F93"></i>분홍</li>
+      <li><i style="background:#FFCB05"></i>노랑</li>
+    </ul>
+  </section>
+
+  <section id="solution">
+    <div class="head">
+      <p class="kicker">온보딩</p>
+      <h2>한 명의 상담원 대신 서로 다른 아홉 명을 보여 줍니다</h2>
+      <p class="lede">문구와 배치는 그대로 두고 그림만 바꿔, 스타일의 차이가 분명하게 드러나도록 했습니다.</p>
+    </div>
+    <div class="stage duo shots wide">
+      <figure>
+        <img src="img/onb-mo-asis.png" width="900" height="1655" alt="기존 모바일 온보딩: 상담원 한 명" loading="lazy">
+        <figcaption>모바일 AS-IS</figcaption>
+      </figure>
+      <figure>
+        <img src="img/onb-mo-tobe.png" width="900" height="1655" alt="개편한 모바일 온보딩: 아홉 명의 인물" loading="lazy">
+        <figcaption class="tobe">모바일 TO-BE</figcaption>
+      </figure>
+    </div>
+    <div class="stage pair shots wide">
+      <figure>
+        <img src="img/onb-pc-asis.png" width="1550" height="1238" alt="기존 PC 온보딩" loading="lazy">
+        <figcaption>PC AS-IS</figcaption>
+      </figure>
+      <figure>
+        <img src="img/onb-pc-tobe.png" width="1549" height="1238" alt="개편한 PC 온보딩" loading="lazy">
+        <figcaption class="tobe">PC TO-BE</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>문구와 맞는 그림</h3>
+        <p>“내 성격에 딱 맞는 강사와 수업해보세요”라는 문구에 맞춰, 머리 모양과 옷이 모두 다른 인물을 배열했습니다.</p>
+      </div>
+      <div class="point">
+        <h3>가는 선과 단색 면</h3>
+        <p>네이비 외곽선에 무늬가 있는 단색 옷을 입혀, 작은 크기에서도 인물이 구분됩니다.</p>
+      </div>
+      <div class="point">
+        <h3>오픈소스 일러스트</h3>
+        <p>스타일에 맞는 오픈소스 일러스트를 골라 활용했습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">메인</p>
+      <h2>설명하는 그림을 빼고, 얇은 글자가 첫인상을 만듭니다</h2>
+      <p class="lede">기존 메인은 수업 장면을 그림으로 설명했습니다. 개편한 메인은 “외국어 회화도 PT 받으세요”라는 제안을 제목으로 먼저 보여 줍니다.</p>
+    </div>
+    <div class="stage pair shots wide">
+      <figure>
+        <img src="img/main-asis.png" width="1700" height="1717" alt="기존 메인: 일러스트와 굵은 제목" loading="lazy">
+        <figcaption>AS-IS</figcaption>
+      </figure>
+      <figure>
+        <img src="img/main-tobe.png" width="1700" height="2068" alt="개편한 메인: 얇은 제목, 색 블록, 주황 면" loading="lazy">
+        <figcaption class="tobe">TO-BE</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>얇은 제목과 색 블록</h3>
+        <p>S, P, T 세 글자에만 주황, 파랑, 보라를 넣어 약자가 먼저 읽히게 했습니다.</p>
+      </div>
+      <div class="point">
+        <h3>그림 대신 튜터 사진</h3>
+        <p>일러스트가 있던 자리에 튜터 사진을 모아 누구와 수업하는지 보여 줍니다.</p>
+      </div>
+      <div class="point">
+        <h3>넓은 주황 면</h3>
+        <p>버튼에 주로 쓰던 주황을 동기부여 챌린지 영역의 배경으로 크게 썼습니다.</p>
+      </div>
+    </div>
+    <div class="stage widths shots wide" tabindex="0" role="group" aria-label="화면 폭별 메인 3개">
+      <figure>
+        <img src="img/main-pc.png" width="1700" height="1027" alt="PC 메인 첫 화면" loading="lazy">
+        <figcaption>PC</figcaption>
+      </figure>
+      <figure>
+        <img src="img/main-tablet.png" width="1100" height="1066" alt="태블릿 메인 첫 화면" loading="lazy">
+        <figcaption>태블릿</figcaption>
+      </figure>
+      <figure>
+        <img src="img/main-mobile.png" width="780" height="1284" alt="모바일 메인 첫 화면" loading="lazy">
+        <figcaption>모바일</figcaption>
+      </figure>
+    </div>
+    <p class="label">튜터 사진은 개인정보 보호를 위해 흐리게 처리했습니다.</p>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">이용안내</p>
+      <h2>순서를 읽는 화면에서는 색을 더 줄였습니다</h2>
+      <p class="lede">이용안내는 신청 방법을 차례로 읽는 화면입니다. 그림은 흑백 선으로만 그린 것을 쓰고, 색은 주황 하나만 강조에 썼습니다.</p>
+    </div>
+    <div class="stage guide shots wide" tabindex="0" role="group" aria-label="이용안내 화면 3개">
+      <figure>
+        <img src="img/guide-pc.png" width="1700" height="1153" alt="이용안내 PC 화면: 흑백 선 일러스트 배너와 번호가 붙은 신청 단계" loading="lazy">
+        <figcaption>PC</figcaption>
+      </figure>
+      <figure>
+        <img src="img/guide-step.png" width="756" height="1470" alt="이용안내 모바일 화면: 번호가 붙은 신청 단계 카드" loading="lazy">
+        <figcaption>모바일</figcaption>
+      </figure>
+      <figure>
+        <img src="img/guide-tutor.png" width="756" height="830" alt="튜터 등록 안내: 흑백 선으로 그린 인물과 주황 버튼" loading="lazy">
+        <figcaption>튜터 등록 안내</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>흑백 선 일러스트</h3>
+        <p>배너와 튜터 등록 안내에 같은 계열의 선 그림을 써서 온보딩의 가는 선과 이어지게 했습니다.</p>
+      </div>
+      <div class="point">
+        <h3>번호와 카드</h3>
+        <p>신청 단계를 번호와 테두리만 있는 카드로 나눠 순서가 먼저 보입니다.</p>
+      </div>
+      <div class="point">
+        <h3>한 가지 강조색</h3>
+        <p>선택한 탭, 튜터 등록 버튼, 배너의 핵심 단어에 주황을 써서 볼 곳을 알려 줍니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">적용 예시</p>
+      <h2>앱 시작 화면과 아이콘 시안에도 같은 방식을 썼습니다</h2>
+      <p class="lede">메인에서 쓴 얇은 글자와 첫 글자 색 블록을 앱 시작 화면에도 사용했습니다. 언어가 달라져도 제목은 그대로 두고 윗줄 문구만 바꿉니다.</p>
+    </div>
+    <div class="stage trio shots wide" tabindex="0" role="group" aria-label="언어별 앱 시작 화면 3개">
+      <figure>
+        <img src="img/splash-ko.png" width="908" height="1670" alt="한국어 앱 시작 화면: 주황 배경에 얇은 흰 글자와 색 블록" loading="lazy">
+        <figcaption>앱 시작 화면 (한국어)</figcaption>
+      </figure>
+      <figure>
+        <img src="img/splash-zh.png" width="908" height="1670" alt="중국어 앱 시작 화면" loading="lazy">
+        <figcaption>앱 시작 화면 (중국어)</figcaption>
+      </figure>
+      <figure>
+        <img src="img/splash-en.png" width="908" height="1670" alt="영어 앱 시작 화면" loading="lazy">
+        <figcaption>앱 시작 화면 (영어)</figcaption>
+      </figure>
+    </div>
+    <div class="stage icons shots wide">
+      <figure>
+        <img src="img/icon-tab.png" width="1200" height="750" alt="하단 탭 아이콘 다섯 개의 선 버전과 채운 버전" loading="lazy">
+        <figcaption>하단 탭 아이콘</figcaption>
+      </figure>
+      <figure>
+        <img src="img/icon-lang.png" width="1200" height="750" alt="한국어, 중국어, 영어를 글자 하나로 나타낸 아이콘" loading="lazy">
+        <figcaption>언어 아이콘</figcaption>
+      </figure>
+      <figure>
+        <img src="img/icon-grade.png" width="1200" height="750" alt="별 개수가 다른 왕관 세 개로 나타낸 튜터 등급 아이콘" loading="lazy">
+        <figcaption>튜터 등급 아이콘</figcaption>
+      </figure>
+    </div>
+    <div class="points">
+      <div class="point">
+        <h3>색을 바꾼 블록</h3>
+        <p>주황 배경에서도 보이도록 첫 글자 블록을 빨강, 보라, 파랑으로 바꾸고 글자를 굵게 했습니다.</p>
+      </div>
+      <div class="point">
+        <h3>선과 면의 구분</h3>
+        <p>하단 탭은 가는 선을 기본으로 하고, 지금 있는 메뉴만 면을 채웁니다.</p>
+      </div>
+      <div class="point">
+        <h3>단순한 모양</h3>
+        <p>언어는 글자 하나로, 튜터 등급은 왕관의 색과 별 개수로 구분합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">유사 사례</p>
+      <h2>같은 방향을 쓰는 서비스를 찾아 비교했습니다</h2>
+      <p class="lede">디자인을 마친 뒤 Mobbin에서 모은 사례입니다. 작업 당시의 참고 자료가 아니라, 이 방향이 다른 서비스에서 어떻게 쓰이는지 확인한 기록입니다. 이름을 누르면 원본 화면이 열립니다.</p>
+    </div>
+    <ul class="refs">
+      <li>
+        <a href="https://mobbin.com/screens/404693d9-e018-4f5f-be9b-0beff043ae16" target="_blank" rel="noopener">Oportun</a>
+        <p>굵은 제목과 가는 선 그림을 한 화면에 함께 씁니다.</p>
+      </li>
+      <li>
+        <a href="https://mobbin.com/screens/a870bd0d-779e-4906-876b-f817c1529a3e" target="_blank" rel="noopener">Kitchen Stories</a>
+        <p>크림색 배경 위에 얇은 외곽선 그림을 둡니다.</p>
+      </li>
+      <li>
+        <a href="https://mobbin.com/screens/31f1e47e-ee16-456b-af0c-e4634c906530" target="_blank" rel="noopener">GoHenry</a>
+        <p>단순한 얼굴에 머리와 옷만 바꿔 여러 사람을 보여 줍니다.</p>
+      </li>
+      <li>
+        <a href="https://mobbin.com/sites/sections/72044780-06d4-47f4-b8d9-4b085a486318" target="_blank" rel="noopener">Duolingo for Business</a>
+        <p>같은 어학 분야에서 여러 인물을 제목 옆에 모았습니다.</p>
+      </li>
+      <li>
+        <a href="https://mobbin.com/sites/sections/233b9824-71f6-470b-942d-e14788367254" target="_blank" rel="noopener">Gumroad</a>
+        <p>굵은 로고와 얇은 제목의 굵기 차이가 윙키 메인과 닮았습니다.</p>
+      </li>
+      <li>
+        <a href="https://mobbin.com/screens/296dcd38-cb13-4406-9629-e05cbe718b67" target="_blank" rel="noopener">UNIQLO</a>
+        <p>검은 선으로 그린 인물만으로 환영 화면을 채웁니다.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head">
+      <p class="kicker">정리</p>
+      <h2>둔탁한 로고와 가벼운 화면의 대비로 개성을 만들었습니다</h2>
+      <p class="lede">로고는 그대로 두고 그림의 선, 글자의 굵기, 색을 쓰는 자리를 바꿨습니다. 세 화면의 역할은 달라도 같은 원칙으로 이어집니다.</p>
+    </div>
+    <div class="stage result shots wide">
+      <figure>
+        <img src="img/onb-mo-tobe.png" width="900" height="1655" alt="개편한 온보딩" loading="lazy">
+        <figcaption>온보딩</figcaption>
+      </figure>
+      <figure>
+        <img src="img/main-pc.png" width="1700" height="1027" alt="개편한 메인" loading="lazy">
+        <figcaption>메인</figcaption>
+      </figure>
+      <figure>
+        <img src="img/guide-pc.png" width="1700" height="1153" alt="이용안내" loading="lazy">
+        <figcaption>이용안내</figcaption>
+      </figure>
+    </div>
+    <div class="split">
+      <div class="col">
+        <h3>진행 상태</h3>
+        <p>디자인은 채택되었고, 개발은 추후 진행할 예정입니다. 아직 서비스에 적용하지 않아 결과 수치는 없습니다.</p>
+      </div>
+      <div class="col">
+        <h3>적용 후 확인할 것</h3>
+        <p>주 사용자인 20대 여성이 화면에서 받는 첫인상</p>
+        <p>얇은 제목이 작은 화면에서도 잘 읽히는지</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="others" aria-label="다른 윙키 사례">
+    <h2>다른 윙키 사례도 있습니다</h2>
+    <div class="list">
+      <a href="/wingkey-match/">
+        <img src="/wingkey-match/img/cover.jpg" alt="" width="1920" height="1080" loading="lazy">
+        <div class="txt">
+          <h3>빠른매칭 안정화</h3>
+          <p>눈에 띄지 않던 빠른매칭을 쉽게 찾고 끝까지 신청하도록 바꿨습니다.</p>
+          <span class="go">사례 보기 →</span>
+        </div>
+      </a>
+      <a href="/wingkey-class/">
+        <img src="/wingkey-class/img/cover.jpg" alt="" width="1920" height="1080" loading="lazy">
+        <div class="txt">
+          <h3>내 수업 개편</h3>
+          <p>흩어진 수업, 출석, 결제 정보를 한 페이지에 모았습니다. 2차 개발에 적용할 예정입니다.</p>
+          <span class="go">사례 보기 →</span>
+        </div>
+      </a>
+      <a href="/wingkey-referral/">
+        <img src="/wingkey-referral/img/cover.jpg" alt="" width="1920" height="1080" loading="lazy">
+        <div class="txt">
+          <h3>친구추천 현황</h3>
+          <p>사용자 웹과 앱, 관리자 웹에서 추천 현황을 함께 볼 수 있게 했습니다.</p>
+          <span class="go">사례 보기 →</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <a href="/work/">← 목록으로</a>
+  </footer>
+
+</div>
+</body>
+</html>
